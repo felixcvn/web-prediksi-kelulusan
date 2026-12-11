@@ -1,0 +1,15 @@
+# Secrets & data lokal
+.streamlit/secrets.toml
+data/ews.sqlite3
+data/ews.sqlite3-wal
+data/ews.sqlite3-shm
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Artefak pemeriksaan
+cek-*.png
+output/

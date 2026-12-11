@@ -1,0 +1,26 @@
+# =====================================================================
+# Konfigurasi Streamlit — EWS Kelulusan Fasilkom UNEJ
+# ---------------------------------------------------------------------
+# Tema "dense monitoring console": kanvas near-black, kartu lebih terang
+# satu tingkat, aksen teal tunggal. Semua warna semantik (safe/warning/
+# high) didefinisikan di ui/theme.py dan dipakai konsisten oleh grafik.
+#
+# Berkas ini dibaca saat startup: ubah tema lalu restart `streamlit run`
+# dan lakukan hard refresh (Ctrl+F5).
+# =====================================================================
+
+[theme]
+base = "dark"
+primaryColor = "#2DD4BF"
+backgroundColor = "#08090B"
+secondaryBackgroundColor = "#0F1115"
+textColor = "#E8EBF0"
+font = "sans serif"
+# Urutan seri grafik: mint, rose, violet, amber (sinkron dengan ui/theme.py)
+chartCategoricalColors = [
+    "#5EEAD4", "#F472B6", "#A78BFA", "#FBBF24",
+    "#34D399", "#8A93A0",
+]
+
+[browser]
+gatherUsageStats = false
