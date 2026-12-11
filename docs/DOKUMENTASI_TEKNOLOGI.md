@@ -90,10 +90,10 @@ pengguna berinteraksi. Lapisan presentasi dipisahkan ke paket `ui/` agar
   (menu, Deploy, indikator status). Saat sidebar ditutup, konten memakai lebar
   penuh karena slot 262px di kiri ikut dihapus.
 - **Portal Mahasiswa**: baris atas dua kolom (data akademik + aktivitas |
-  peta + metrik spasial), lalu kuesioner VARK 16 butir **full-width** dalam
-  grid 4 kolom (1–4 | 5–8 | 9–12 | 13–16) dengan opsi dipadatkan, sehingga
-  tinggi section turun dari ±1.980px menjadi ±910px di viewport 1600px.
-  Di ≤900px grid kuesioner menumpuk menjadi satu kolom.
+  peta + metrik spasial), lalu kuesioner VARK 16 butir dengan pola **satu soal
+  per layar** (kicker `PERTANYAAN nn`, radio tunggal, progress, tombol
+  Sebelumnya/Lanjut). Formulir responden `?form=1` memakai pola kuis yang sama.
+  Desain ini memangkas tinggi section dan tidak butuh grid responsif.
 - **Penyimpanan**: `db.py` memakai Turso (libSQL via HTTP) bila `[turso]`
   tersedia di secrets, selain itu SQLite lokal `data/ews.sqlite3`. Empat tabel:
   `sessions`, `events`, `runs`, `responses`. Detail ada di

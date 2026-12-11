@@ -2114,10 +2114,6 @@ def _idx(options, value, default=None):
         return default
 
 
-def _rf_vark_ready() -> bool:
-    return all(st.session_state.get(f"rf_vark_{i}") for i in range(len(VARK_QUESTIONS)))
-
-
 def render_research_form():
     """Formulir pengambilan data penelitian, tanpa sidebar/topbar."""
     ss = st.session_state
@@ -2315,38 +2311,69 @@ def render_research_form():
                 st.rerun()
         return
 
-    # ---------------- 4. VARK 16 butir ----------------
+    # ---------------- 4. VARK 16 butir: satu soal per layar ----------------
     if step == 4:
-        saved_answers = ss.get("rf_answers") or {}
+        answers = dict(ss.get("rf_answers") or {})
+        total = len(VARK_QUESTIONS)
+        idx = max(0, min(int(ss.get("rf_vark_idx", 0)), total - 1))
+        item = VARK_QUESTIONS[idx]
+        options = [(m, item["opts"][m]) for m in item["order"]]
+        modalities = [m for m, _ in options]
+
+        answered = sum(1 for i in range(total) if answers.get(i))
+        pcol, plabel = st.columns([4, 1])
+        with pcol:
+            st.progress(answered / total)
+        with plabel:
+            st.markdown(
+                f'<div class="ews-quiz-progress-label">{answered:02d} / {total:02d}</div>',
+                unsafe_allow_html=True,
+            )
+
         with card("vark-form"):
-            qcols = st.columns(4, gap="medium")
-            for i, item in enumerate(VARK_QUESTIONS):
-                with qcols[i // 4]:
-                    options = [(m, item["opts"][m]) for m in item["order"]]
-                    st.radio(
-                        f"**{i+1}.** {item['q']}",
-                        options=[m for m, _ in options],
-                        index=_idx([m for m, _ in options], saved_answers.get(i)),
-                        format_func=lambda m, opts=dict(options): (
-                            f"{VARK_META.get(m, {}).get('icon', '•')} {opts.get(m, m)}"
-                        ),
-                        key=f"rf_vark_{i}",
-                    )
-        answered = sum(1 for i in range(len(VARK_QUESTIONS)) if ss.get(f"rf_vark_{i}"))
-        st.caption(f"{answered}/{len(VARK_QUESTIONS)} butir terjawab.")
+            st.markdown(
+                f'<div class="ews-quiz-kicker">PERTANYAAN {idx + 1:02d} '
+                f'<span>·</span> pilih satu jawaban</div>',
+                unsafe_allow_html=True,
+            )
+            st.markdown(
+                f'<div class="ews-quiz-question">{item["q"]}</div>',
+                unsafe_allow_html=True,
+            )
+            choice = st.radio(
+                "Pilihan jawaban",
+                modalities,
+                index=_idx(modalities, answers.get(idx)),
+                format_func=lambda m, opts=dict(options): (
+                    f"{VARK_META.get(m, {}).get('icon', '•')}  {opts.get(m, m)}"
+                ),
+                key=f"rf_vark_{idx}",
+                label_visibility="collapsed",
+            )
 
         b1, b2 = st.columns(2, gap="small")
-        if b1.button("← Kembali", key="rf_back_4", width="stretch"):
-            ss.rf_step = 3
-            st.rerun()
-        if b2.button("Lanjut →", key="rf_next_4", type="primary", width="stretch"):
-            if not _rf_vark_ready():
-                st.error("Jawab seluruh 16 butir terlebih dahulu.")
+        if b1.button("← Sebelumnya", key="rf_vark_prev", width="stretch"):
+            answers[idx] = choice or answers.get(idx)
+            ss.rf_answers = answers
+            if idx == 0:
+                ss.rf_step = 3          # kembali ke langkah lokasi
             else:
-                ss.rf_answers = {
-                    i: ss.get(f"rf_vark_{i}") for i in range(len(VARK_QUESTIONS))
-                }
-                ss.rf_step = 5
+                ss.rf_vark_idx = idx - 1
+            st.rerun()
+        last = idx == total - 1
+        if b2.button(
+            "Tinjau jawaban →" if last else "Lanjut →",
+            key="rf_vark_next", type="primary", width="stretch",
+        ):
+            if not choice:
+                st.error("Pilih satu jawaban terlebih dahulu untuk melanjutkan.")
+            else:
+                answers[idx] = choice
+                ss.rf_answers = answers
+                if last:
+                    ss.rf_step = 5
+                else:
+                    ss.rf_vark_idx = idx + 1
                 st.rerun()
         return
 
@@ -2385,6 +2412,7 @@ def render_research_form():
         b1, b2 = st.columns(2, gap="small")
         if b1.button("← Kembali", key="rf_back_5", width="stretch"):
             ss.rf_step = 4
+            ss.rf_vark_idx = len(VARK_QUESTIONS) - 1
             st.rerun()
         if b2.button("Kirim jawaban", key="rf_submit", type="primary",
                      width="stretch", disabled=not confirm):

@@ -148,8 +148,9 @@ Ketentuan:
 - Halaman formulir responden (`?form=1`) tidak merender sidebar/topbar sehingga
   konten langsung terisi penuh. Karena tidak ada sidebar, tombol expand sidebar
   tidak pernah muncul dan tidak ada state yang bergantung pada `localStorage`.
-  Formulir memakai kartu yang sama (`card()`) dan grid VARK 4 kolom yang sama,
-  jadi di ≤900px ikut menumpuk menjadi satu kolom.
+  Formulir memakai kartu yang sama (`card()`) dengan kuis VARK **satu soal per
+  layar** (radio tunggal + progress 16 butir + tombol Sebelumnya/Lanjut), jadi
+  di layar sempit tidak ada grid yang harus ditumpuk.
 
 ---
 
