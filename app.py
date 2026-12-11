@@ -2056,7 +2056,7 @@ def render_student_result(res: dict):
             "🚨 Simulasi menunjukkan risiko tinggi. Jangan panik — **bertindak sekarang** sangat menentukan kelulusan tepat waktu.",
             "🧑‍🏫 Segera temui DPA/dosen wali untuk menyusun rencana pemulihan studi semester ini.",
         ],
-    }
+    }   
     for line in feedback[status]:
         st.markdown(f"- {line}")
 
@@ -2097,7 +2097,7 @@ def render_student_result(res: dict):
 # =========================================================
 # 11. FORMULIR RESPONDEN (?form=1) — pengganti Google Form
 # =========================================================
-INSTRUMENT_VERSION = "vark-16/2026-1"
+INSTRUMENT_VERSION = "vark-16/2026-2"
 RF_STEPS = ["Persetujuan", "Identitas", "Aktivitas", "Lokasi", "VARK", "Kirim"]
 
 
@@ -2149,7 +2149,9 @@ def render_research_form():
         with card("form-consent"):
             st.markdown(
                 "**Tujuan.** Penelitian memetakan hubungan gaya belajar (VARK), beban "
-                "komuter, dan aktivitas luar kampus terhadap risiko keterlambatan studi.\n\n"
+                "komuter, dan aktivitas luar kampus selama kuliah terhadap ketepatan "
+                "waktu kelulusan.\n\n"
+                "- Responden adalah **alumni Fasilkom UNEJ**; isi data kondisi **saat lulus**.\n"
                 "- Nama dan NIM disimpan **hanya** untuk mencegah pengisian ganda.\n"
                 "- Identitas tidak dipublikasikan; hasil analisis berbentuk agregat.\n"
                 "- Anda boleh berhenti kapan saja tanpa konsekuensi akademik.\n"
@@ -2168,19 +2170,27 @@ def render_research_form():
         saved = ss.get("rf_data", {})
         with card("form-ident"):
             c1, c2 = st.columns(2)
-            c1.text_input("Nama lengkap", value=saved.get("nama", ""), key="rf_nama", placeholder="Sesuai KRS")
+            c1.text_input("Nama lengkap", value=saved.get("nama", ""), key="rf_nama", placeholder="Sesuai ijazah")
             c2.text_input("NIM", value=saved.get("nim", ""), key="rf_nim", max_chars=15, placeholder="8–15 digit")
             c3, c4 = st.columns(2)
             c3.selectbox("Program Studi", PRODI_LIST, index=_idx(PRODI_LIST, saved.get("prodi"), 0), key="rf_prodi")
-            angkatan_opts = list(range(2018, 2027))
+            # Responden adalah alumni, jadi angkatan dibatasi 2017–2021.
+            angkatan_opts = list(range(2017, 2022))
             c4.selectbox("Angkatan", angkatan_opts, index=_idx(angkatan_opts, saved.get("angkatan"), 4), key="rf_angkatan")
             c5, c6 = st.columns(2)
-            c5.slider("Semester saat ini", 1, 14, int(saved.get("semester") or 6), key="rf_semester")
+            c5.slider(
+                "Semester saat lulus", 6, 16, int(saved.get("semester") or 8),
+                key="rf_semester",
+                help="Semester ke- saat dinyatakan lulus. 8 = 4 tahun, 10 = 5 tahun.",
+            )
             beasiswa_opts = ["Tidak", "Ya"]
-            c6.selectbox("Status beasiswa", beasiswa_opts, index=_idx(beasiswa_opts, saved.get("beasiswa"), 0), key="rf_beasiswa")
+            c6.selectbox(
+                "Pernah menerima beasiswa?", beasiswa_opts,
+                index=_idx(beasiswa_opts, saved.get("beasiswa"), 0), key="rf_beasiswa",
+            )
             c7, c8 = st.columns(2)
-            c7.slider("IPK saat ini", 0.0, 4.0, float(saved.get("ipk") or 3.20), 0.01, key="rf_ipk")
-            c8.slider("Total SKS ditempuh", 0, 160, int(saved.get("sks") or 90), 1, key="rf_sks")
+            c7.slider("IPK saat lulus", 0.0, 4.0, float(saved.get("ipk") or 3.20), 0.01, key="rf_ipk")
+            c8.slider("Total SKS lulus", 0, 200, int(saved.get("sks") or 144), 1, key="rf_sks")
         st.caption("Kirim ulang dengan NIM yang sama akan memperbarui jawaban sebelumnya.")
 
         b1, b2 = st.columns(2, gap="small")
@@ -2348,9 +2358,9 @@ def render_research_form():
         with card("form-review"):
             st.markdown(
                 f"- **Nama / NIM:** {data['nama']} / `{data['nim']}`\n"
-                f"- **Prodi / angkatan / semester:** {data.get('prodi', '')} · "
+                f"- **Prodi / angkatan / semester lulus:** {data.get('prodi', '')} · "
                 f"{data.get('angkatan', '')} · {data.get('semester', '')}\n"
-                f"- **IPK / SKS / beasiswa:** {float(data.get('ipk') or 0):.2f} · "
+                f"- **IPK lulus / SKS lulus / beasiswa:** {float(data.get('ipk') or 0):.2f} · "
                 f"{data.get('sks', 0)} · {data.get('beasiswa', '')}\n"
                 f"- **Aktivitas:** {data.get('aktivitas', '')}\n"
                 f"- **Lokasi:** `{ss.rf_pin[0]:.5f}, {ss.rf_pin[1]:.5f}` · "
