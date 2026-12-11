@@ -320,6 +320,12 @@ lewat CSS (`invert(1) hue-rotate(180deg) brightness(.82)`). Marker, garis rute,
 dan kontrol Leaflet berada di pane berbeda sehingga tidak ikut terinversi.
 Pendekatan ini tidak membutuhkan API key layanan basemap.
 
+Garis rute kampus ↔ tempat tinggal digambar sebagai `folium.PolyLine` dari
+geometri OSRM (`geom_latlon`), dengan `weight=3` dan warna aksen teal. Geometri
+dihitung **sebelum** `st_folium()` dipanggil, sehingga garis muncul pada render
+yang sama — bukan satu rerun kemudian. Bila OSRM gagal, garis menjadi lurus
+antara pin dan kampus dan caption menandai sumbernya sebagai estimasi.
+
 ### Batasan yang perlu diingat
 
 1. Selector DOM Streamlit bisa berubah antar versi. Semua override terkumpul

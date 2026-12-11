@@ -1779,6 +1779,11 @@ def render_student_portal():
             # default: ~3 km dari kampus agar peta langsung terisi
             st.session_state.pin = (CAMPUS_COORDS[0] + 0.018, CAMPUS_COORDS[1] - 0.012)
 
+        # Hitung metrik + geometri rute lebih dulu agar garis rute tergambar
+        # pada render yang sama, bukan satu rerun kemudian.
+        pin_lat, pin_lon = st.session_state.pin
+        spatial = compute_spatial_metrics(round(pin_lat, 5), round(pin_lon, 5))
+
         if HAS_FOLIUM:
             fmap = new_dark_map(CAMPUS_COORDS, zoom_start=13)
             folium.Marker(
@@ -1794,11 +1799,12 @@ def render_student_portal():
                 icon=folium.Icon(color="red", icon="home", prefix="fa"),
             ).add_to(fmap)
 
-            # gambar rute (bila sudah pernah dihitung)
-            route_geom = st.session_state.get("route_geom")
-            if route_geom and len(route_geom) > 1:
+            # garis rute kampus <-> tempat tinggal (polyline OSRM, atau garis
+            # lurus bila layanan rute gagal)
+            route_geom = spatial.get("geom_latlon") or []
+            if len(route_geom) > 1:
                 folium.PolyLine(
-                    route_geom, color="#2DD4BF", weight=2.5, opacity=0.9
+                    route_geom, color="#2DD4BF", weight=3, opacity=0.9
                 ).add_to(fmap)
 
             clicked = st_folium(
@@ -1810,15 +1816,10 @@ def render_student_portal():
             )
             if last and (last["lat"], last["lng"]) != st.session_state.pin:
                 st.session_state.pin = (float(last["lat"]), float(last["lng"]))
-                st.session_state.pop("route_geom", None)
                 st.rerun()
         else:
             st.warning("Paket peta belum terpasang. Instal `folium` & `streamlit-folium`, "
                        "atau gunakan input jarak/durasi manual di bawah.", icon="🗺️")
-
-        # --- Hitung metrik spasial dari pin point (cached) ---
-        pin_lat, pin_lon = st.session_state.pin
-        spatial = compute_spatial_metrics(round(pin_lat, 5), round(pin_lon, 5))
 
         # fallback/manual override bila layanan rute tidak tersedia
         manual = st.toggle("Sesuaikan metrik spasial secara manual", value=False)
@@ -1837,9 +1838,6 @@ def render_student_portal():
         sc3.metric("Beban mobilitas", f"{mli:.2f}")
         st.caption(f"Sumber perhitungan: **{spatial['sumber']}** • koordinat pin "
                    f"`{pin_lat:.5f}, {pin_lon:.5f}`")
-
-        # simpan geometri rute untuk ditampilkan pada peta berikutnya
-        st.session_state.route_geom = spatial.get("geom_latlon")
 
     # ---------------- Kuesioner VARK: satu soal per layar ----------------
     # Jawaban disimpan di session_state supaya tetap ada setiap kali Streamlit
@@ -2246,8 +2244,16 @@ def render_research_form():
 
     # ---------------- 3. Lokasi ----------------
     if step == 3:
+        ss.setdefault("rf_pin", (CAMPUS_COORDS[0] + 0.018, CAMPUS_COORDS[1] - 0.012))
+
+        # Hitung lebih dulu: geometri rute dipakai untuk menggambar polyline
+        # pada render yang sama.
+        pin_lat, pin_lon = ss.rf_pin
+        spatial = compute_spatial_metrics(round(pin_lat, 5), round(pin_lon, 5))
+        ss.rf_spatial = spatial
+        route_geom = spatial.get("geom_latlon") or []
+
         with card("form-loc"):
-            ss.setdefault("rf_pin", (CAMPUS_COORDS[0] + 0.018, CAMPUS_COORDS[1] - 0.012))
             if HAS_FOLIUM:
                 fmap = new_dark_map(CAMPUS_COORDS, zoom_start=13)
                 folium.Marker(
@@ -2259,6 +2265,11 @@ def render_research_form():
                     location=list(ss.rf_pin), tooltip="Lokasi tempat tinggal Anda",
                     icon=folium.Icon(color="red", icon="home", prefix="fa"),
                 ).add_to(fmap)
+                # garis rute kampus <-> tempat tinggal
+                if len(route_geom) > 1:
+                    folium.PolyLine(
+                        route_geom, color="#2DD4BF", weight=3, opacity=0.9
+                    ).add_to(fmap)
                 clicked = st_folium(
                     fmap, height=320, use_container_width=True, key="rf_map",
                     returned_objects=["last_clicked"],
@@ -2275,10 +2286,10 @@ def render_research_form():
                 lat = c1.number_input("Latitude", -90.0, 90.0, float(ss.rf_pin[0]), format="%.5f")
                 lon = c2.number_input("Longitude", -180.0, 180.0, float(ss.rf_pin[1]), format="%.5f")
                 ss.rf_pin = (lat, lon)
+                pin_lat, pin_lon = ss.rf_pin
+                spatial = compute_spatial_metrics(round(pin_lat, 5), round(pin_lon, 5))
+                ss.rf_spatial = spatial
 
-            pin_lat, pin_lon = ss.rf_pin
-            spatial = compute_spatial_metrics(round(pin_lat, 5), round(pin_lon, 5))
-            ss.rf_spatial = spatial
             s1, s2, s3 = st.columns(3)
             s1.metric("Jarak rute", f"{spatial['jarak_km']:.1f} km")
             s2.metric("Durasi harian", f"{spatial['durasi_menit']:.0f} mnt")
