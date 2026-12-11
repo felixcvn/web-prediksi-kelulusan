@@ -151,7 +151,11 @@ def _turso_cfg():
     url, token = cfg.get("url"), cfg.get("token")
     if not url or not token:
         return None
-    return str(url).rstrip("/") + "/v2/pipeline", str(token)
+    url = str(url).strip().rstrip("/")
+    # Dashboard Turso menampilkan URL `libsql://...`; endpoint HTTP-nya https.
+    if url.startswith("libsql://"):
+        url = "https://" + url[len("libsql://"):]
+    return url + "/v2/pipeline", str(token).strip()
 
 
 def _val(value):
@@ -162,7 +166,8 @@ def _val(value):
     if isinstance(value, int):
         return {"type": "integer", "value": str(value)}
     if isinstance(value, float):
-        return {"type": "float", "value": repr(value)}
+        # Hrana: float dikirim sebagai angka JSON, integer sebagai string.
+        return {"type": "float", "value": value}
     return {"type": "text", "value": str(value)}
 
 

@@ -70,12 +70,17 @@ Lalu isi `.streamlit/secrets.toml` (lihat `secrets.toml.example`):
 
 ```toml
 [turso]
-url = "https://ews-kelulusan-<org>.turso.io"
+url = "https://ews-kelulusan-<org>.aws-ap-southeast-1.turso.io"
 token = "..."
 
 [admin]
 pin = "pin-peneliti"
 ```
+
+URL dari dashboard berbentuk `libsql://...`; `db.py` otomatis mengubahnya
+menjadi `https://...` untuk endpoint `/v2/pipeline`. Token harus token **database
+itu sendiri** (tombol *Create Token* di tab Tokens), bukan token platform
+`api.turso.tech` — token platform akan ditolak HTTP 401.
 
 Skema dibuat otomatis saat aplikasi start (`db.init()` → `CREATE TABLE IF NOT
 EXISTS`). Tidak ada migrasi/alembic.
@@ -114,8 +119,11 @@ Bila PIN belum diatur, tab menampilkan peringatan dan tidak membuka data
 ## 9. Cek cepat
 
 ```bash
-python tools/check_db.py
+python tools/check_db.py          # logika SQLite, tanpa jaringan
+python tools/check_turso.py       # kontrak HTTP Turso (server tiruan)
+python tools/check_turso_live.py  # koneksi Turso nyata: skema, float/int, upsert
 ```
 
-Menguji encoding parameter/decoding sel, pembuatan skema, upsert NIM, dan log
-event pada SQLite sementara (tidak menyentuh data asli).
+`check_db.py` menguji encoding parameter/decoding sel, pembuatan skema, upsert
+NIM, dan log event pada SQLite sementara (memaksa backend SQLite walau `[turso]`
+ada, jadi database penelitian tidak tersentuh).

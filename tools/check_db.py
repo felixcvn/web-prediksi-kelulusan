@@ -16,7 +16,7 @@ import db  # noqa: E402
 assert db._val(None) == {"type": "null"}
 assert db._val(True) == {"type": "integer", "value": "1"}
 assert db._val(7) == {"type": "integer", "value": "7"}
-assert db._val(1.5) == {"type": "float", "value": "1.5"}
+assert db._val(1.5) == {"type": "float", "value": 1.5}
 assert db._val("V") == {"type": "text", "value": "V"}
 
 assert db._cell({"type": "null"}) is None
@@ -24,9 +24,14 @@ assert db._cell({"type": "integer", "value": "42"}) == 42
 assert db._cell({"type": "float", "value": "1.5"}) == 1.5
 assert db._cell({"type": "text", "value": "V"}) == "V"
 
+# Paksa backend SQLite: tanpa ini, bila [turso] ada di secrets, tes akan
+# menulis ke database penelitian sungguhan.
+db._turso_cfg = lambda: None
+
 # --- skema + upsert + log pada SQLite sementara ---
 db.SQLITE_PATH = Path(tempfile.mkdtemp()) / "check.sqlite3"
 db._CONN = None
+assert db.backend() == "sqlite"
 assert db.init(), db.LAST_ERROR
 assert {"sessions", "events", "runs", "responses"} <= {
     r["name"] for r in db.read_rows("SELECT name FROM sqlite_master WHERE type='table'")
