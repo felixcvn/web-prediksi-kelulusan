@@ -50,9 +50,9 @@ Router memeriksa `st.query_params`. Bila `form=1`, sidebar dan topbar tidak
 dirender sama sekali (`FORM_MODE`) sehingga halaman bersih tanpa CSS hack.
 
 Langkah: persetujuan → identitas & akademik → aktivitas → lokasi (pin peta) →
-VARK 16 butir (satu soal per layar) → tinjau & kirim. Responden adalah **alumni**, jadi
+VARK 6 indikator (satu soal per layar) → tinjau & kirim. Responden adalah **alumni**, jadi
 angkatan dibatasi 2017–2021 dan yang diisi adalah semester, IPK, serta SKS
-**saat lulus** (`instrument_version` = `vark-16/2026-2` untuk data mulai versi
+**saat lulus** (`instrument_version` = `vark-6/2026-3` untuk data mulai versi
 ini).
 
 Catatan implementasi: Streamlit menghapus state widget yang tidak dirender

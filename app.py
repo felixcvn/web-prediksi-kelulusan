@@ -12,7 +12,7 @@
    2. Penanganan class imbalance dengan SMOTE (khusus train set)
    3. Analisis Spasial Komuter  -> jarak rute (km) & durasi tempuh (menit)
       Pin point lokasi ala Google Maps + distance matrix (OSRM/network)
-   4. Profil kognitif VARK 16 butir + Fleming's stepping threshold rule
+   4. Profil kognitif VARK 6 indikator + Fleming's stepping threshold rule
    5. Two-Layer Soft-Voting Ensemble (SVM + Random Forest)
    6. Dashboard EWS interaktif (2 role: DPA & simulasi mandiri mahasiswa)
 
@@ -111,124 +111,54 @@ VARK_META = {
     "Kinesthetic": {"icon": "🖐️", "desc": "Praktik langsung, lab, eksperimen, proyek."},
 }
 
-# --- Kuesioner VARK 16 butir (1 butir = 1 pilihan dari 4 modalitas) ---
-# Catatan: teks butir di bawah adalah adaptasi konteks pembelajaran
-# komputasi. Untuk penelitian, ganti dengan instrumen baku VARK v8
-# (16 butir) milik Fleming tanpa mengubah struktur skoring.
-# `order` menggilir posisi opsi agar tidak terjadi response bias posisi.
+# --- Kuesioner VARK 6 indikator ---
+# Satu butir = satu indikator dengan 4 pernyataan (satu per modalitas).
+# Responden memilih satu pernyataan yang paling menggambarkan dirinya, jadi
+# struktur skoring tetap sama: 1 jawaban = 1 modalitas.
+# `order` menggilir posisi pernyataan agar tidak terjadi response bias posisi.
 VARK_QUESTIONS = [
-    {"q": "Saat mengikuti kuliah materi baru, saya paling mudah memahami bila:",
+    {"q": "Kemampuan memproses informasi — pernyataan mana yang paling menggambarkan diri Anda?",
      "order": ["Visual", "Aural", "Read/Write", "Kinesthetic"],
      "opts": {
-         "Visual": "disajikan lewat diagram, grafik, atau skema visual",
-         "Aural": "dosen menjelaskan secara lisan dan ada sesi diskusi",
-         "Read/Write": "tersedia handout/bacaan yang bisa saya baca ulang",
-         "Kinesthetic": "ada contoh nyata dan kesempatan praktik langsung"}},
-    {"q": "Untuk mempersiapkan ujian, cara belajar yang paling saya andalkan:",
+         "Visual": "Saya cepat memahami informasi jika disajikan secara visual.",
+         "Aural": "Saya mudah memahami penjelasan yang disampaikan secara lisan.",
+         "Read/Write": "Saya lebih suka belajar dari bacaan teks/tulisan.",
+         "Kinesthetic": "Saya belajar lebih baik saat melibatkan gerakan tubuh."}},
+    {"q": "Kemampuan mengingat — pernyataan mana yang paling menggambarkan diri Anda?",
      "order": ["Aural", "Read/Write", "Kinesthetic", "Visual"],
      "opts": {
-         "Visual": "membuat peta konsep/mind-map berwarna",
-         "Aural": "merekam dan mendengarkan ulang penjelasan atau berdiskusi",
-         "Read/Write": "meringkas ulang catatan tertulis",
-         "Kinesthetic": "mengerjakan latihan soal/praktikum berulang"}},
-    {"q": "Ketika mempelajari alat/software baru:",
+         "Visual": "Gambar atau demonstrasi membantu saya mengingat materi.",
+         "Aural": "Saya aktif terlibat dalam diskusi kelas.",
+         "Read/Write": "Saya senang membaca buku dan artikel untuk belajar.",
+         "Kinesthetic": "Saya memahami materi lebih cepat jika langsung dipraktekkan."}},
+    {"q": "Media pembelajaran — pernyataan mana yang paling menggambarkan diri Anda?",
      "order": ["Read/Write", "Kinesthetic", "Visual", "Aural"],
      "opts": {
-         "Visual": "menonton video tutorial bergambar/screenshot",
-         "Aural": "mendengarkan penjelasan atau ikut live coding session",
-         "Read/Write": "membaca dokumentasi teknis dengan teliti",
-         "Kinesthetic": "langsung mencoba sendiri dengan trial and error"}},
-    {"q": "Dalam kerja kelompok, peran paling nyaman untuk saya:",
+         "Visual": "Saya paling mudah belajar melalui video.",
+         "Aural": "Presentasi dari dosen membantu saya belajar dengan cepat.",
+         "Read/Write": "Saya mudah memahami bacaan dalam berbagai topik.",
+         "Kinesthetic": "Saya senang belajar melalui eksperimen atau simulasi."}},
+    {"q": "Kemampuan dalam pembelajaran — pernyataan mana yang paling menggambarkan diri Anda?",
      "order": ["Kinesthetic", "Visual", "Aural", "Read/Write"],
      "opts": {
-         "Visual": "merancang visualisasi arsitektur/antarmuka",
-         "Aural": "memimpin presentasi dan diskusi tim",
-         "Read/Write": "menyusun laporan dan dokumentasi",
-         "Kinesthetic": "mengerjakan bagian implementasi kode/prototipe"}},
-    {"q": "Saat dosen menjelaskan algoritma kompleks, saya paling cepat paham bila:",
-     "order": ["Aural", "Read/Write", "Kinesthetic", "Visual"],
-     "opts": {
-         "Visual": "saya melihat visualisasi alur dan struktur data",
-         "Aural": "dosen menjelaskan langkah-langkahnya secara verbal",
-         "Read/Write": "saya membaca pseudocode/docstring dari materi",
-         "Kinesthetic": "saya menelusuri eksekusi kode langkah demi langkah"}},
-    {"q": "Saya paling ingat materi kuliah seminggu lalu melalui:",
+         "Visual": "Saya bisa membayangkan bentuk dan ruang dengan jelas.",
+         "Aural": "Cerita membantu saya mengingat isi pelajaran.",
+         "Read/Write": "Saya rajin mencatat saat belajar.",
+         "Kinesthetic": "Saya mudah mengikuti tugas yang butuh koordinasi tangan dan mata."}},
+    {"q": "Daya ingat dan fokus selama pembelajaran — pernyataan mana yang paling menggambarkan diri Anda?",
      "order": ["Visual", "Aural", "Read/Write", "Kinesthetic"],
      "opts": {
-         "Visual": "tampilan slide, tabel, atau diagram yang saya lihat",
-         "Aural": "suara dosen saat menjelaskan konsep kunci",
-         "Read/Write": "catatan tulisan saya sendiri",
-         "Kinesthetic": "aktivitas praktik yang saya lakukan di kelas"}},
-    {"q": "Saat mengerjakan tugas pemrograman yang sulit:",
-     "order": ["Read/Write", "Kinesthetic", "Visual", "Aural"],
-     "opts": {
-         "Visual": "saya menggambar alur logika di kertas/whiteboard",
-         "Aural": "saya menjelaskan masalahnya ke teman untuk mendapat masukan",
-         "Read/Write": "saya membaca referensi dan dokumentasi berulang",
-         "Kinesthetic": "saya langsung mencoba berbagai pendekatan di editor"}},
-    {"q": "Cara favorit saya mencatat di kelas:",
-     "order": ["Kinesthetic", "Visual", "Aural", "Read/Write"],
-     "opts": {
-         "Visual": "menggambar sketsa/diagram dari penjelasan dosen",
-         "Aural": "merekam suara kuliah atau mencatat poin untuk didiskusikan",
-         "Read/Write": "menulis rangkuman terstruktur per poin",
-         "Kinesthetic": "mencoba langsung apa yang dijelaskan lewat laptop"}},
-    {"q": "Saat membaca jurnal/artikel untuk tugas:",
-     "order": ["Visual", "Read/Write", "Kinesthetic", "Aural"],
-     "opts": {
-         "Visual": "saya memperhatikan gambar, grafik, dan visualisasinya",
-         "Aural": "saya membacanya bersuara atau mendengarkan versi audio",
-         "Read/Write": "saya menandai dan merangkum bagian teks penting",
-         "Kinesthetic": "saya mencari bagian praktik/metode yang bisa dicoba"}},
-    {"q": "Saat presentasi/mini teaching, saya lebih percaya diri bila:",
-     "order": ["Aural", "Visual", "Read/Write", "Kinesthetic"],
-     "opts": {
-         "Visual": "slide saya penuh visual yang mendukung",
-         "Aural": "saya menguasai pembahasan secara lisan tanpa banyak teks",
-         "Read/Write": "semua poin sudah saya tuliskan rapi di naskah/catatan",
-         "Kinesthetic": "saya bisa mendemonstrasikan langsung apa yang saya sampaikan"}},
-    {"q": "Ketika menemui error saat mengerjakan proyek:",
-     "order": ["Kinesthetic", "Aural", "Visual", "Read/Write"],
-     "opts": {
-         "Visual": "saya menggambarkan kembali alur sistem untuk mencari letak masalah",
-         "Aural": "saya berdiskusi/menjelaskan error tersebut kepada orang lain",
-         "Read/Write": "saya membaca pesan error dan log dengan teliti",
-         "Kinesthetic": "saya mengubah parameter dan mencoba langsung"}},
-    {"q": "Jenis tugas yang membuat saya belajar paling banyak:",
-     "order": ["Read/Write", "Visual", "Kinesthetic", "Aural"],
-     "opts": {
-         "Visual": "tugas membuat infografis/visualisasi data",
-         "Aural": "tugas wawancara, presentasi, atau podcast",
-         "Read/Write": "tugas menulis makalah/esai",
-         "Kinesthetic": "proyek praktik/lab dengan perangkat nyata"}},
-    {"q": "Waktu belajar mandiri di rumah/kos paling efektif bagi saya bila:",
-     "order": ["Visual", "Aural", "Read/Write", "Kinesthetic"],
-     "opts": {
-         "Visual": "ruangan tertata rapi dengan poster/catatan visual",
-         "Aural": "belajar sambil mendengarkan audio atau video penjelasan",
-         "Read/Write": "membaca tanpa gangguan di meja belajar",
-         "Kinesthetic": "belajar sambil bergerak atau mempraktikkan langsung"}},
-    {"q": "Saat perlu menjelaskan konsep ke teman:",
+         "Visual": "Saya ingat detail dari gambar yang pernah saya lihat.",
+         "Aural": "Saya percaya diri saat berbicara di depan umum.",
+         "Read/Write": "Saya bisa menyusun informasi dengan rapi dalam tulisan.",
+         "Kinesthetic": "Saya cepat bosan jika harus duduk lama saat belajar."}},
+    {"q": "Hambatan dan kesukaan — pernyataan mana yang paling menggambarkan diri Anda?",
      "order": ["Aural", "Read/Write", "Kinesthetic", "Visual"],
      "opts": {
-         "Visual": "saya membuat diagram untuk menjelaskannya",
-         "Aural": "saya menjelaskan dengan bertutur tanpa alat bantu",
-         "Read/Write": "saya mengirimkan ringkasan teks hasil catatan saya",
-         "Kinesthetic": "saya memandu teman mempraktikkannya langsung"}},
-    {"q": "Saya merasa lebih paham suatu tool baru setelah:",
-     "order": ["Read/Write", "Kinesthetic", "Visual", "Aural"],
-     "opts": {
-         "Visual": "melihat tampilan antarmuka dan tata letaknya",
-         "Aural": "mendengar penjelasan orang lain tentang kegunaannya",
-         "Read/Write": "membaca buku manual dokumentasi dari awal",
-         "Kinesthetic": "menyentuh langsung dan mencoba semua fiturnya"}},
-    {"q": "Kebiasaan paling sering saya lakukan saat belajar:",
-     "order": ["Kinesthetic", "Visual", "Aural", "Read/Write"],
-     "opts": {
-         "Visual": "membuat rangkuman berbentuk diagram/peta konsep",
-         "Aural": "berdiskusi atau mengulang materi secara lisan",
-         "Read/Write": "menulis ulang materi dengan kalimat sendiri",
-         "Kinesthetic": "mencoret-coret/coding untuk mencoba ide"}},
+         "Visual": "Saya bisa membaca dan memahami grafik dengan baik.",
+         "Aural": "Kebisingan mengganggu konsentrasi saya saat belajar.",
+         "Read/Write": "Saya senang mengikuti ceramah/presentasi yang alurnya terstruktur.",
+         "Kinesthetic": "Saya merasa kesulitan memahami materi dari ceramah/presentasi yang panjang."}},
 ]
 
 # --- Intensitas aktivitas luar kampus (organisasi / kerja sampingan) ---
@@ -360,7 +290,7 @@ def mock_distance_matrix(jarak_lurus_km: float) -> dict:
 
 
 # =========================================================
-# 4. MODUL KOGNITIF VARK (16 butir + Fleming's stepping threshold)
+# 4. MODUL KOGNITIF VARK (6 indikator + Fleming's stepping threshold)
 # =========================================================
 def score_vark(answers: dict) -> dict:
     """
@@ -1036,7 +966,7 @@ if not FORM_MODE:
                 "- **Arsitektur:** Two-Layer Soft-Voting Ensemble\n"
                 "- **Base classifier:** SVM (RBF) + Random Forest\n"
                 "- **Class imbalance:** SMOTE (train set)\n"
-                "- **Fitur kognitif:** VARK 16 butir (Fleming)\n"
+                "- **Fitur kognitif:** VARK 6 indikator (Fleming)\n"
                 "- **Fitur spasial:** jarak rute (km) & durasi (menit)\n"
                 "- **Kampus acuan:** Fasilkom UNEJ\n"
                 f"  `{CAMPUS_COORDS[0]:.5f}, {CAMPUS_COORDS[1]:.5f}`\n"
@@ -1737,7 +1667,7 @@ def render_student_portal():
     C.section("Simulasi analisis risiko studi mandiri", "portal mahasiswa")
     st.caption(
         "Isi profil akademik, **tandai lokasi tempat tinggal pada peta**, dan jawab "
-        "kuesioner gaya belajar VARK (16 butir). Sistem akan menghitung metrik spasial "
+        "kuesioner gaya belajar VARK (6 indikator). Sistem akan menghitung metrik spasial "
         "komuter secara otomatis lalu memproyeksikan risiko keterlambatan studi."
     )
 
@@ -1842,10 +1772,14 @@ def render_student_portal():
     # ---------------- Kuesioner VARK: satu soal per layar ----------------
     # Jawaban disimpan di session_state supaya tetap ada setiap kali Streamlit
     # melakukan rerun setelah pengguna menekan tombol navigasi.
-    step_header(4, "Kuesioner gaya belajar VARK (16 butir)")
+    step_header(4, "Kuesioner gaya belajar VARK (6 indikator)")
     st.caption("Pilih satu jawaban yang paling menggambarkan diri Anda. Pertanyaan berikutnya akan muncul setelah Anda melanjutkan.")
 
     if "vark_answers" not in st.session_state:
+        st.session_state.vark_answers = {}
+    # buang jawaban dari versi instrumen lama (mis. 16 butir) yang masih
+    # tertinggal di session_state setelah reload
+    if any(k >= len(VARK_QUESTIONS) for k in st.session_state.vark_answers):
         st.session_state.vark_answers = {}
     if "vark_current" not in st.session_state:
         st.session_state.vark_current = 0
@@ -1941,7 +1875,10 @@ def render_student_portal():
     )
 
     if not completed:
-        st.caption("Analisis akan tersedia setelah seluruh 16 jawaban tersimpan.")
+        st.caption(
+            f"Analisis akan tersedia setelah seluruh {len(VARK_QUESTIONS)} "
+            "jawaban tersimpan."
+        )
 
     if analyze:
         progressive_ratio = float(np.clip(sks / max(semester * 20, 1), 0.0, 1.2)) / 1.2
@@ -2095,7 +2032,7 @@ def render_student_result(res: dict):
 # =========================================================
 # 11. FORMULIR RESPONDEN (?form=1) — pengganti Google Form
 # =========================================================
-INSTRUMENT_VERSION = "vark-16/2026-2"
+INSTRUMENT_VERSION = "vark-6/2026-3"
 RF_STEPS = ["Persetujuan", "Identitas", "Aktivitas", "Lokasi", "VARK", "Kirim"]
 
 
@@ -2311,7 +2248,7 @@ def render_research_form():
                 st.rerun()
         return
 
-    # ---------------- 4. VARK 16 butir: satu soal per layar ----------------
+    # ---------------- 4. VARK 6 indikator: satu soal per layar ----------------
     if step == 4:
         answers = dict(ss.get("rf_answers") or {})
         total = len(VARK_QUESTIONS)
@@ -2380,7 +2317,10 @@ def render_research_form():
     # ---------------- 5. Tinjau & kirim ----------------
     if step == 5:
         data = ss.get("rf_data") or {}
-        answers = ss.get("rf_answers") or {}
+        answers = {
+            k: v for k, v in (ss.get("rf_answers") or {}).items()
+            if k < len(VARK_QUESTIONS)
+        }
         if not data.get("nim") or len(answers) < len(VARK_QUESTIONS):
             st.warning("Data langkah sebelumnya tidak lengkap. Ulangi dari langkah identitas.")
             if st.button("Kembali ke langkah identitas", type="primary"):

@@ -140,17 +140,14 @@ Ketentuan:
 - Rail KPI: 6 kolom pada ≥1151px, 3 kolom pada 641–1150px, dan 2 kolom pada
   ≤640px. Label tidak pernah terpotong (diuji 1600/1280/1024/768/390px).
 - Portal Mahasiswa: baris atas dua kolom — *Data akademik + Aktivitas* di kiri,
-  *Lokasi & metrik spasial* di kanan. Kuesioner VARK 16 butir diletakkan
-  **full-width di bawah baris itu** dalam grid 4 kolom (4 butir per kolom,
-  nomor mengalir kiri→kanan), dengan tipografi opsi dipadatkan. Pola ini
-  memangkas tinggi section dari ±1.980px menjadi ±910px di viewport 1600px.
-  Di ≤900px grid menumpuk menjadi 1 kolom agar opsi tidak sempit.
+  *Lokasi & metrik spasial* di kanan. Kuesioner VARK 6 indikator memakai pola
+  **satu soal per layar** (kicker `PERTANYAAN nn`, radio tunggal, progress,
+  tombol Sebelumnya/Lanjut) sehingga tidak butuh grid responsif dan tinggi
+  section tetap ringkas.
 - Halaman formulir responden (`?form=1`) tidak merender sidebar/topbar sehingga
   konten langsung terisi penuh. Karena tidak ada sidebar, tombol expand sidebar
   tidak pernah muncul dan tidak ada state yang bergantung pada `localStorage`.
-  Formulir memakai kartu yang sama (`card()`) dengan kuis VARK **satu soal per
-  layar** (radio tunggal + progress 16 butir + tombol Sebelumnya/Lanjut), jadi
-  di layar sempit tidak ada grid yang harus ditumpuk.
+  Formulir memakai kartu yang sama (`card()`) dengan pola kuis yang sama.
 
 ---
 

@@ -34,7 +34,7 @@ Prototipe **Early Warning System (EWS) prediksi ketepatan kelulusan** berbasis
                  │                                             │
                  │  Logika:                                    │
                  │   • Spasial  (OSRM / Haversine fallback)    │
-                 │   • VARK     (16 butir, Fleming threshold)  │
+                 │   • VARK    (6 indikator, Fleming threshold)│
                  │   • Model    (Soft-Voting SVM + RF, mock)   │
                  │   • Data     (mock 250 mahasiswa, seeded)   │
                  └───────────────┬─────────────────────────────┘
@@ -90,7 +90,7 @@ pengguna berinteraksi. Lapisan presentasi dipisahkan ke paket `ui/` agar
   (menu, Deploy, indikator status). Saat sidebar ditutup, konten memakai lebar
   penuh karena slot 262px di kiri ikut dihapus.
 - **Portal Mahasiswa**: baris atas dua kolom (data akademik + aktivitas |
-  peta + metrik spasial), lalu kuesioner VARK 16 butir dengan pola **satu soal
+  peta + metrik spasial), lalu kuesioner VARK 6 indikator dengan pola **satu soal
   per layar** (kicker `PERTANYAAN nn`, radio tunggal, progress, tombol
   Sebelumnya/Lanjut). Formulir responden `?form=1` memakai pola kuis yang sama.
   Desain ini memangkas tinggi section dan tidak butuh grid responsif.
@@ -192,10 +192,12 @@ ketidakseimbangan kelas.
 | Warning | 0.25 ≤ probabilitas < 0.50 (pita peringatan dini) |
 | Safe | probabilitas < 0.25 |
 
-**Modul VARK:** 16 butir kuesioner (`VARK_QUESTIONS`, posisi opsi digilir untuk
-menghindari *response bias*), fungsi `score_vark` dan `classify_vark_profile`
-(dengan aturan *Fleming's stepping threshold*, `delta = 1`) menghasilkan profil
-**Unimodal / Bimodal / Trimodal / Multimodal**.
+**Modul VARK:** 6 indikator (24 pernyataan, 4 per indikator — masing-masing
+bertag Visual / Auditori / Reading-Writing / Kinestetik). Responden memilih satu
+pernyataan per indikator. `VARK_QUESTIONS` menyimpan teks pernyataan; posisi
+opsi digilir untuk menghindari *response bias*. `score_vark` dan
+`classify_vark_profile` (aturan *Fleming's stepping threshold*, `delta = 1`)
+menghasilkan profil **Unimodal / Bimodal / Trimodal / Multimodal**.
 
 ---
 
