@@ -2061,7 +2061,7 @@ def _rf_shell(step: int, done: bool = False):
         + ("is-done" if done or i < step else "is-active" if i == step else "")
         + '"><span class="rf-step-node">'
         + ("✓" if done or i < step else f"{i + 1:02d}")
-        + f'</span><span class="rf-step-label">{html.escape(label)}</span></div>'
+        + f'</span> <span class="rf-step-label">{html.escape(label)}</span></div>'
         for i, label in enumerate(RF_STEPS)
     )
     fill = 100 if done else step / (total - 1) * 100
@@ -2071,9 +2071,9 @@ def _rf_shell(step: int, done: bool = False):
         '<div class="ews-form-page"></div>'
         '<div class="rf-head">'
         '<div class="rf-brand"><span class="rf-mark">EWS</span>'
-        '<div class="rf-brandtext"><span class="rf-kicker">Survei alumni · Fasilkom UNEJ</span>'
+        '<div class="rf-brandtext"><span class="rf-kicker">Survei alumni · Fasilkom UNEJ</span> '
         '<span class="rf-title">Kuesioner Penelitian</span></div></div>'
-        '<div class="rf-headmeta"><span class="rf-duration">±6 menit</span>'
+        '<div class="rf-headmeta"><span class="rf-duration">±6 menit</span> '
         f'<span class="rf-meta">{meta}</span></div>'
         '</div>'
         f'<div class="rf-steps" role="progressbar" aria-label="Langkah {current} dari {total}" '
@@ -2087,8 +2087,8 @@ def _rf_shell(step: int, done: bool = False):
 def _rf_lead(title: str, desc: str):
     step = max(0, min(int(st.session_state.get("rf_step", 0)), len(RF_STEPS) - 1))
     st.markdown(
-        f'<div class="rf-lead"><div class="rf-kicker"><b>Bagian {step + 1:02d}</b>'
-        f'<i></i>{html.escape(RF_STEPS[step])}</div>'
+        f'<div class="rf-lead"><div class="rf-kicker"><b>Bagian {step + 1:02d}</b> '
+        f'<i></i> {html.escape(RF_STEPS[step])}</div>'
         f'<h1>{html.escape(title)}</h1><p>{html.escape(desc)}</p></div>',
         unsafe_allow_html=True,
     )
