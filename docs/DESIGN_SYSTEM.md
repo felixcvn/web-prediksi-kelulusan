@@ -148,18 +148,24 @@ Ketentuan:
   konten langsung terisi penuh. Karena tidak ada sidebar, tombol expand sidebar
   tidak pernah muncul dan tidak ada state yang bergantung pada `localStorage`.
   Formulir memakai kartu yang sama (`card()`) dengan pola kuis yang sama.
-- **Kerangka formulir** (`?form=1`): lebar 880px, header identitas (badge `EWS`,
-  judul, fakultas, chip `Langkah n / 6`), dan **stepper 6 segmen** (`rf-seg`)
-  menggantikan `st.progress` global. Tiap langkah punya judul + deskripsi sendiri
-  (`_rf_lead`). Radio VARK dan aktivitas menjadi **kartu pilihan full-width**
-  (`st.radio(..., width="stretch")`, `border-radius:12px`, state hover/checked/
-  focus-visible), tombol Kembali:Lanjut berproporsi `1 : 1.6` dengan tinggi 46px.
-  Progress kuis diganti bar custom `rf-qprog` + teks `Soal n dari 6`. Ringkasan
-  akhir memakai grid 2 kolom `rf-review-row` + blok profil aksen; nilai lolos
-  `html.escape`. Halaman selesai menampilkan kode responden sebagai kartu mono.
-  Di ≤700px label stepper disembunyikan dan grid ringkasan menjadi 1 kolom.
-  Semua selector didahului `body:has(.ews-form-page)` sehingga dashboard/portal
-  tidak ikut berubah.
+- **Kerangka formulir** (`?form=1`): halaman survei editorial bergaya lembar
+  penelitian. Block container 980px, masthead `EWS` + kicker survei + chip
+  `Langkah n / 6`, lalu **stepper bernomor** (`rf-step`) dengan garis progres dan
+  status selesai/aktif. Judul langkah memakai serif `Instrument Serif` 42px
+  dengan kicker `Bagian nn`; deskripsi dibatasi 64ch.
+- **Kartu isian** memakai permukaan gradien, border tipis, radius 18px, dan
+  label field monospace uppercase. Halaman persetujuan memakai grid dua kolom:
+  ringkasan penelitian di kiri, fakta singkat + checkbox di kanan. Identitas
+  akademik dikelompokkan `rf-group`. Formulir tetap memakai `html.escape`.
+- **Opsi pilihan** adalah kartu kustom tanpa radio native: huruf A–D di kiri,
+  indikator pilihan di kanan, state hover/checked/focus-visible. Aktivitas
+  disusun 2×2 di desktop dan 1 kolom di mobile. VARK tetap satu indikator per
+  layar dengan nomor besar `rf-qno`, bar progres, dan hitungan `nn / 06`.
+- Ringkasan akhir memakai grid 2 kolom `rf-review-row` + blok profil aksen;
+  halaman selesai memakai segel centang, judul serif, dan kartu kode responden.
+  Di ≤700px stepper tetap menampilkan label, kartu lebih rapat, semua kolom
+  isian/ringkasan menjadi satu kolom. Semua selector didahului
+  `body:has(.ews-form-page)` sehingga dashboard/portal tidak ikut berubah.
 
 ---
 

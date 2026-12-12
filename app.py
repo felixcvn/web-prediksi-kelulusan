@@ -2052,31 +2052,44 @@ def _idx(options, value, default=None):
         return default
 
 
-def _rf_shell(step: int):
-    """Header formulir: identitas penelitian + stepper tersegmentasi."""
-    segs = []
-    for i, label in enumerate(RF_STEPS):
-        state = "is-done" if i < step else ("is-active" if i == step else "")
-        segs.append(
-            f'<div class="rf-seg {state}"><span class="rf-seg-bar"></span>'
-            f'<span class="rf-seg-label">{i + 1:02d} {label}</span></div>'
-        )
+def _rf_shell(step: int, done: bool = False):
+    """Header formulir: identitas penelitian + stepper bernomor."""
+    total = len(RF_STEPS)
+    done = done or step >= total
+    steps = "".join(
+        '<div class="rf-step '
+        + ("is-done" if done or i < step else "is-active" if i == step else "")
+        + '"><span class="rf-step-node">'
+        + ("✓" if done or i < step else f"{i + 1:02d}")
+        + f'</span><span class="rf-step-label">{html.escape(label)}</span></div>'
+        for i, label in enumerate(RF_STEPS)
+    )
+    fill = 100 if done else step / (total - 1) * 100
+    current = total if done else step + 1
+    meta = "Selesai" if done else f"Langkah {current}<b>/{total}</b>"
     st.markdown(
         '<div class="ews-form-page"></div>'
         '<div class="rf-head">'
         '<div class="rf-brand"><span class="rf-mark">EWS</span>'
-        '<div><div class="rf-title">Kuesioner Penelitian</div>'
-        '<div class="rf-sub">Fakultas Ilmu Komputer · Universitas Jember</div></div></div>'
-        f'<div class="rf-meta">Langkah {step + 1} / {len(RF_STEPS)}</div>'
+        '<div class="rf-brandtext"><span class="rf-kicker">Survei alumni · Fasilkom UNEJ</span>'
+        '<span class="rf-title">Kuesioner Penelitian</span></div></div>'
+        '<div class="rf-headmeta"><span class="rf-duration">±6 menit</span>'
+        f'<span class="rf-meta">{meta}</span></div>'
         '</div>'
-        f'<div class="rf-stepper">{"".join(segs)}</div>',
+        f'<div class="rf-steps" role="progressbar" aria-label="Langkah {current} dari {total}" '
+        f'aria-valuemin="1" aria-valuemax="{total}" aria-valuenow="{current}">'
+        f'<span class="rf-steps-track"><i style="width:{fill:.1f}%"></i></span>'
+        f'{steps}</div>',
         unsafe_allow_html=True,
     )
 
 
 def _rf_lead(title: str, desc: str):
+    step = max(0, min(int(st.session_state.get("rf_step", 0)), len(RF_STEPS) - 1))
     st.markdown(
-        f'<div class="rf-lead"><h2>{title}</h2><p>{desc}</p></div>',
+        f'<div class="rf-lead"><div class="rf-kicker"><b>Bagian {step + 1:02d}</b>'
+        f'<i></i>{html.escape(RF_STEPS[step])}</div>'
+        f'<h1>{html.escape(title)}</h1><p>{html.escape(desc)}</p></div>',
         unsafe_allow_html=True,
     )
 
@@ -2089,13 +2102,15 @@ def render_research_form():
         ss.rf_started = time.time()
 
     if ss.get("rf_done"):
-        st.markdown('<div class="ews-form-page"></div>', unsafe_allow_html=True)
+        _rf_shell(len(RF_STEPS), done=True)
         with card("form-done"):
             st.markdown(
-                '<div class="rf-done"><div class="rf-done-kicker">Jawaban tersimpan</div>'
+                '<div class="rf-done"><div class="rf-done-seal">✓</div>'
+                '<div class="rf-done-kicker">Jawaban tersimpan</div>'
                 '<h2>Terima kasih atas partisipasi Anda</h2>'
                 '<p>Simpan kode responden berikut bila panitia meminta verifikasi.</p>'
-                f'<div class="rf-code">{html.escape(str(ss.rf_done))}</div>'
+                '<div class="rf-codebox"><span>Kode responden</span>'
+                f'<b class="rf-code">{html.escape(str(ss.rf_done))}</b></div>'
                 '<p class="rf-done-note">Halaman ini boleh ditutup. Pengisian ulang dengan '
                 'NIM yang sama akan memperbarui jawaban sebelumnya.</p></div>',
                 unsafe_allow_html=True,
@@ -2113,19 +2128,36 @@ def render_research_form():
             "sebelum melanjutkan.",
         )
         with card("form-consent"):
-            st.markdown(
-                "**Tujuan.** Penelitian memetakan hubungan gaya belajar (VARK), beban "
-                "komuter, dan aktivitas luar kampus selama kuliah terhadap ketepatan "
-                "waktu kelulusan. Hasil analisis dilaporkan secara agregat untuk "
-                "skripsi EWS Kelulusan Fasilkom UNEJ.\n\n"
-                "**Yang perlu Anda ketahui**\n\n"
-                "- Responden adalah **alumni Fasilkom UNEJ**; isi data kondisi **saat lulus**.\n"
-                "- Nama dan NIM disimpan **hanya** untuk mencegah pengisian ganda.\n"
-                "- Identitas tidak dipublikasikan dalam bentuk apa pun.\n"
-                "- Anda boleh berhenti kapan saja tanpa konsekuensi akademik.\n"
-                "- Refresh halaman di tengah pengisian akan menghapus progres."
-            )
-            ok = st.checkbox("Saya sudah membaca dan setuju berpartisipasi.", key="rf_consent")
+            c_main, c_side = st.columns([1.7, 1], gap="medium")
+            with c_main:
+                st.markdown(
+                    '<div class="rf-copy"><h3>Tujuan penelitian</h3>'
+                    '<p>Penelitian memetakan hubungan gaya belajar (VARK), beban komuter, '
+                    'dan aktivitas luar kampus selama kuliah terhadap ketepatan waktu '
+                    'kelulusan. Hasil analisis dilaporkan secara agregat untuk skripsi '
+                    'EWS Kelulusan Fasilkom UNEJ.</p>'
+                    '<h3>Yang perlu Anda ketahui</h3>'
+                    '<ul class="rf-list">'
+                    '<li>Responden adalah <b>alumni Fasilkom UNEJ</b>; isi data kondisi '
+                    '<b>saat lulus</b>.</li>'
+                    '<li>Nama dan NIM disimpan <b>hanya</b> untuk mencegah pengisian ganda.</li>'
+                    '<li>Identitas tidak dipublikasikan dalam bentuk apa pun.</li>'
+                    '<li>Anda boleh berhenti kapan saja tanpa konsekuensi akademik.</li>'
+                    '<li>Refresh halaman di tengah pengisian akan menghapus progres.</li></ul>'
+                    '</div>',
+                    unsafe_allow_html=True,
+                )
+            with c_side:
+                st.markdown(
+                    '<div class="rf-side-title">Sekilas</div>'
+                    '<div class="rf-facts rf-facts-side">'
+                    '<div><span>Durasi</span><b>±6 menit</b></div>'
+                    '<div><span>Bagian</span><b>6 langkah</b></div>'
+                    '<div><span>Hasil</span><b>Agregat &amp; anonim</b></div>'
+                    '</div>',
+                    unsafe_allow_html=True,
+                )
+                ok = st.checkbox("Saya sudah membaca dan setuju berpartisipasi.", key="rf_consent")
         if not ok:
             st.caption("Centang persetujuan untuk mengaktifkan tombol.")
         if st.button("Mulai mengisi", type="primary", width="stretch", disabled=not ok):
@@ -2141,9 +2173,19 @@ def render_research_form():
         )
         saved = ss.get("rf_data", {})
         with card("form-ident"):
+            st.markdown(
+                '<div class="rf-group"><span>01</span><b>Identitas</b>'
+                '<i>nama sesuai ijazah</i></div>',
+                unsafe_allow_html=True,
+            )
             c1, c2 = st.columns(2)
             c1.text_input("Nama lengkap", value=saved.get("nama", ""), key="rf_nama", placeholder="Sesuai ijazah")
             c2.text_input("NIM", value=saved.get("nim", ""), key="rf_nim", max_chars=15, placeholder="8–15 digit")
+            st.markdown(
+                '<div class="rf-group"><span>02</span><b>Riwayat akademik</b>'
+                '<i>kondisi saat lulus</i></div>',
+                unsafe_allow_html=True,
+            )
             c3, c4 = st.columns(2)
             c3.selectbox("Program Studi", PRODI_LIST, index=_idx(PRODI_LIST, saved.get("prodi"), 0), key="rf_prodi")
             # Responden adalah alumni, jadi angkatan dibatasi 2017–2021.
@@ -2318,28 +2360,23 @@ def render_research_form():
         st.markdown(
             '<div class="rf-qhead">'
             f'<div class="rf-qprog"><span style="width:{answered / total * 100:.0f}%"></span></div>'
-            f'<div class="ews-quiz-progress-label">Soal {idx + 1} dari {total}'
+            f'<div class="rf-qcount"><b>{idx + 1:02d}</b> / {total:02d}'
             f'<span>{answered} terjawab</span></div></div>',
             unsafe_allow_html=True,
         )
 
         with card("vark-form"):
             st.markdown(
-                f'<div class="ews-quiz-kicker">PERTANYAAN {idx + 1:02d} '
-                f'<span>·</span> pilih satu jawaban</div>',
-                unsafe_allow_html=True,
-            )
-            st.markdown(
-                f'<div class="ews-quiz-question">{item["q"]}</div>',
+                f'<span class="rf-qno">{idx + 1:02d}</span>'
+                f'<div class="rf-qkicker">Indikator {idx + 1:02d} dari {total:02d}</div>'
+                f'<div class="rf-question">{html.escape(item["q"])}</div>',
                 unsafe_allow_html=True,
             )
             choice = st.radio(
                 "Pilihan jawaban",
                 modalities,
                 index=_idx(modalities, answers.get(idx)),
-                format_func=lambda m, opts=dict(options): (
-                    f"{VARK_META.get(m, {}).get('icon', '•')}  {opts.get(m, m)}"
-                ),
+                format_func=lambda m, opts=dict(options): opts.get(m, m),
                 key=f"rf_vark_{idx}",
                 label_visibility="collapsed",
                 width="stretch",
@@ -2403,6 +2440,8 @@ def render_research_form():
 
         with card("form-review"):
             st.markdown(
+                '<div class="rf-review-head"><span>Ringkasan data</span>'
+                f'<b>{len(answers)}/{len(VARK_QUESTIONS)} indikator VARK</b></div>'
                 '<div class="rf-review">'
                 + rv("Nama / NIM", f"{data['nama']} · {data['nim']}")
                 + rv("Program studi", data.get("prodi", ""))
