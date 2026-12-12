@@ -29,6 +29,7 @@
 """
 
 import hmac
+import html
 import json
 import math
 import re
@@ -2051,6 +2052,35 @@ def _idx(options, value, default=None):
         return default
 
 
+def _rf_shell(step: int):
+    """Header formulir: identitas penelitian + stepper tersegmentasi."""
+    segs = []
+    for i, label in enumerate(RF_STEPS):
+        state = "is-done" if i < step else ("is-active" if i == step else "")
+        segs.append(
+            f'<div class="rf-seg {state}"><span class="rf-seg-bar"></span>'
+            f'<span class="rf-seg-label">{i + 1:02d} {label}</span></div>'
+        )
+    st.markdown(
+        '<div class="ews-form-page"></div>'
+        '<div class="rf-head">'
+        '<div class="rf-brand"><span class="rf-mark">EWS</span>'
+        '<div><div class="rf-title">Kuesioner Penelitian</div>'
+        '<div class="rf-sub">Fakultas Ilmu Komputer · Universitas Jember</div></div></div>'
+        f'<div class="rf-meta">Langkah {step + 1} / {len(RF_STEPS)}</div>'
+        '</div>'
+        f'<div class="rf-stepper">{"".join(segs)}</div>',
+        unsafe_allow_html=True,
+    )
+
+
+def _rf_lead(title: str, desc: str):
+    st.markdown(
+        f'<div class="rf-lead"><h2>{title}</h2><p>{desc}</p></div>',
+        unsafe_allow_html=True,
+    )
+
+
 def render_research_form():
     """Formulir pengambilan data penelitian, tanpa sidebar/topbar."""
     ss = st.session_state
@@ -2059,32 +2089,39 @@ def render_research_form():
         ss.rf_started = time.time()
 
     if ss.get("rf_done"):
-        C.section("Terima kasih", "jawaban tersimpan")
+        st.markdown('<div class="ews-form-page"></div>', unsafe_allow_html=True)
         with card("form-done"):
-            st.success("Jawaban Anda sudah tersimpan.")
-            st.markdown(f"Kode responden Anda: **{ss.rf_done}**")
-            st.caption("Simpan kode ini bila panitia meminta verifikasi. Halaman boleh ditutup.")
+            st.markdown(
+                '<div class="rf-done"><div class="rf-done-kicker">Jawaban tersimpan</div>'
+                '<h2>Terima kasih atas partisipasi Anda</h2>'
+                '<p>Simpan kode responden berikut bila panitia meminta verifikasi.</p>'
+                f'<div class="rf-code">{html.escape(str(ss.rf_done))}</div>'
+                '<p class="rf-done-note">Halaman ini boleh ditutup. Pengisian ulang dengan '
+                'NIM yang sama akan memperbarui jawaban sebelumnya.</p></div>',
+                unsafe_allow_html=True,
+            )
         return
 
     step = max(0, min(int(ss.rf_step), len(RF_STEPS) - 1))
-    st.markdown('<div class="ews-form-page"></div>', unsafe_allow_html=True)
-    C.section("Kuesioner penelitian", f"langkah {step + 1}/{len(RF_STEPS)} · {RF_STEPS[step]}")
-    st.progress(step / (len(RF_STEPS) - 1))
-    st.caption(
-        "Pengisian ±5–7 menit. Data dipakai untuk penelitian skripsi EWS Kelulusan "
-        "Fasilkom UNEJ dan dilaporkan secara agregat."
-    )
+    _rf_shell(step)
 
     # ---------------- 0. Persetujuan ----------------
     if step == 0:
+        _rf_lead(
+            "Persetujuan partisipasi",
+            "Pengisian sekitar 5–7 menit. Baca ringkasan penelitian berikut "
+            "sebelum melanjutkan.",
+        )
         with card("form-consent"):
             st.markdown(
                 "**Tujuan.** Penelitian memetakan hubungan gaya belajar (VARK), beban "
                 "komuter, dan aktivitas luar kampus selama kuliah terhadap ketepatan "
-                "waktu kelulusan.\n\n"
+                "waktu kelulusan. Hasil analisis dilaporkan secara agregat untuk "
+                "skripsi EWS Kelulusan Fasilkom UNEJ.\n\n"
+                "**Yang perlu Anda ketahui**\n\n"
                 "- Responden adalah **alumni Fasilkom UNEJ**; isi data kondisi **saat lulus**.\n"
                 "- Nama dan NIM disimpan **hanya** untuk mencegah pengisian ganda.\n"
-                "- Identitas tidak dipublikasikan; hasil analisis berbentuk agregat.\n"
+                "- Identitas tidak dipublikasikan dalam bentuk apa pun.\n"
                 "- Anda boleh berhenti kapan saja tanpa konsekuensi akademik.\n"
                 "- Refresh halaman di tengah pengisian akan menghapus progres."
             )
@@ -2098,6 +2135,10 @@ def render_research_form():
 
     # ---------------- 1. Identitas & akademik ----------------
     if step == 1:
+        _rf_lead(
+            "Data diri & akademik",
+            "Isi sesuai kondisi Anda saat dinyatakan lulus, bukan kondisi saat ini.",
+        )
         saved = ss.get("rf_data", {})
         with card("form-ident"):
             c1, c2 = st.columns(2)
@@ -2124,7 +2165,7 @@ def render_research_form():
             c8.slider("Total SKS lulus", 0, 200, int(saved.get("sks") or 144), 1, key="rf_sks")
         st.caption("Kirim ulang dengan NIM yang sama akan memperbarui jawaban sebelumnya.")
 
-        b1, b2 = st.columns(2, gap="small")
+        b1, b2 = st.columns([1, 1.6], gap="small")
         if b1.button("← Kembali", key="rf_back_1", width="stretch"):
             ss.rf_step = 0
             st.rerun()
@@ -2150,6 +2191,11 @@ def render_research_form():
 
     # ---------------- 2. Aktivitas ----------------
     if step == 2:
+        _rf_lead(
+            "Aktivitas di luar kampus",
+            "Pilih intensitas organisasi atau kerja sampingan yang paling mendekati "
+            "kebiasaan Anda selama kuliah.",
+        )
         akt_opts = list(AKTIVITAS_LEVELS.keys())
         saved_akt = (ss.get("rf_data") or {}).get("aktivitas")
         with card("form-activity"):
@@ -2159,8 +2205,9 @@ def render_research_form():
                 index=_idx(akt_opts, saved_akt),
                 key="rf_aktivitas",
                 help="Beban non-akademik harian yang menggerus waktu belajar mandiri.",
+                width="stretch",
             )
-        b1, b2 = st.columns(2, gap="small")
+        b1, b2 = st.columns([1, 1.6], gap="small")
         if b1.button("← Kembali", key="rf_back_2", width="stretch"):
             ss.rf_step = 1
             st.rerun()
@@ -2177,6 +2224,11 @@ def render_research_form():
 
     # ---------------- 3. Lokasi ----------------
     if step == 3:
+        _rf_lead(
+            "Lokasi tempat tinggal",
+            "Tandai lokasi kos atau tempat tinggal Anda selama kuliah. Jarak rute dan "
+            "durasi tempuh ke kampus dihitung otomatis.",
+        )
         ss.setdefault("rf_pin", (CAMPUS_COORDS[0] + 0.018, CAMPUS_COORDS[1] - 0.012))
 
         # Hitung lebih dulu: geometri rute dipakai untuk menggambar polyline
@@ -2235,7 +2287,7 @@ def render_research_form():
                 key="rf_loc_ok",
             )
 
-        b1, b2 = st.columns(2, gap="small")
+        b1, b2 = st.columns([1, 1.6], gap="small")
         if b1.button("← Kembali", key="rf_back_3", width="stretch"):
             ss.rf_step = 2
             st.rerun()
@@ -2250,6 +2302,11 @@ def render_research_form():
 
     # ---------------- 4. VARK 6 indikator: satu soal per layar ----------------
     if step == 4:
+        _rf_lead(
+            "Gaya belajar (VARK)",
+            "Pilih satu pernyataan yang paling menggambarkan diri Anda pada setiap "
+            "indikator. Tidak ada jawaban benar atau salah.",
+        )
         answers = dict(ss.get("rf_answers") or {})
         total = len(VARK_QUESTIONS)
         idx = max(0, min(int(ss.get("rf_vark_idx", 0)), total - 1))
@@ -2258,14 +2315,13 @@ def render_research_form():
         modalities = [m for m, _ in options]
 
         answered = sum(1 for i in range(total) if answers.get(i))
-        pcol, plabel = st.columns([4, 1])
-        with pcol:
-            st.progress(answered / total)
-        with plabel:
-            st.markdown(
-                f'<div class="ews-quiz-progress-label">{answered:02d} / {total:02d}</div>',
-                unsafe_allow_html=True,
-            )
+        st.markdown(
+            '<div class="rf-qhead">'
+            f'<div class="rf-qprog"><span style="width:{answered / total * 100:.0f}%"></span></div>'
+            f'<div class="ews-quiz-progress-label">Soal {idx + 1} dari {total}'
+            f'<span>{answered} terjawab</span></div></div>',
+            unsafe_allow_html=True,
+        )
 
         with card("vark-form"):
             st.markdown(
@@ -2286,9 +2342,10 @@ def render_research_form():
                 ),
                 key=f"rf_vark_{idx}",
                 label_visibility="collapsed",
+                width="stretch",
             )
 
-        b1, b2 = st.columns(2, gap="small")
+        b1, b2 = st.columns([1, 1.6], gap="small")
         if b1.button("← Sebelumnya", key="rf_vark_prev", width="stretch"):
             answers[idx] = choice or answers.get(idx)
             ss.rf_answers = answers
@@ -2316,6 +2373,11 @@ def render_research_form():
 
     # ---------------- 5. Tinjau & kirim ----------------
     if step == 5:
+        _rf_lead(
+            "Tinjau jawaban",
+            "Periksa ringkasan berikut sebelum dikirim. Anda masih bisa kembali "
+            "untuk memperbaiki isian.",
+        )
         data = ss.get("rf_data") or {}
         answers = {
             k: v for k, v in (ss.get("rf_answers") or {}).items()
@@ -2333,23 +2395,37 @@ def render_research_form():
         profile = vark_profile_string(p_type, dominant)
         spatial = ss.get("rf_spatial") or compute_spatial_metrics(*ss.rf_pin)
 
+        def rv(label, value):
+            return (
+                '<div class="rf-review-row">'
+                f'<span>{label}</span><b>{html.escape(str(value))}</b></div>'
+            )
+
         with card("form-review"):
             st.markdown(
-                f"- **Nama / NIM:** {data['nama']} / `{data['nim']}`\n"
-                f"- **Prodi / angkatan / semester lulus:** {data.get('prodi', '')} · "
-                f"{data.get('angkatan', '')} · {data.get('semester', '')}\n"
-                f"- **IPK lulus / SKS lulus / beasiswa:** {float(data.get('ipk') or 0):.2f} · "
-                f"{data.get('sks', 0)} · {data.get('beasiswa', '')}\n"
-                f"- **Aktivitas:** {data.get('aktivitas', '')}\n"
-                f"- **Lokasi:** `{ss.rf_pin[0]:.5f}, {ss.rf_pin[1]:.5f}` · "
-                f"{spatial['jarak_km']:.1f} km / {spatial['durasi_menit']:.0f} menit\n"
-                f"- **Profil VARK:** {profile} "
-                f"(V {scores['Visual']} · A {scores['Aural']} · "
-                f"R {scores['Read/Write']} · K {scores['Kinesthetic']})"
+                '<div class="rf-review">'
+                + rv("Nama / NIM", f"{data['nama']} · {data['nim']}")
+                + rv("Program studi", data.get("prodi", ""))
+                + rv(
+                    "Angkatan / semester lulus",
+                    f"{data.get('angkatan', '')} / {data.get('semester', '')}",
+                )
+                + rv("IPK saat lulus", f"{float(data.get('ipk') or 0):.2f}")
+                + rv("Total SKS lulus", data.get("sks", 0))
+                + rv("Pernah menerima beasiswa", data.get("beasiswa", ""))
+                + rv("Aktivitas luar kampus", data.get("aktivitas", ""))
+                + rv("Koordinat tempat tinggal", f"{ss.rf_pin[0]:.5f}, {ss.rf_pin[1]:.5f}")
+                + rv("Jarak rute / durasi", f"{spatial['jarak_km']:.1f} km / {spatial['durasi_menit']:.0f} menit")
+                + '</div>'
+                + '<div class="rf-review-vark">'
+                f'<span>Profil gaya belajar</span><b>{html.escape(profile)}</b>'
+                f'<div class="rf-vark-scores">V {scores["Visual"]} · A {scores["Aural"]} '
+                f'· R {scores["Read/Write"]} · K {scores["Kinesthetic"]}</div></div>',
+                unsafe_allow_html=True,
             )
         confirm = st.checkbox("Data di atas sudah benar dan boleh disimpan.", key="rf_confirm")
 
-        b1, b2 = st.columns(2, gap="small")
+        b1, b2 = st.columns([1, 1.6], gap="small")
         if b1.button("← Kembali", key="rf_back_5", width="stretch"):
             ss.rf_step = 4
             ss.rf_vark_idx = len(VARK_QUESTIONS) - 1

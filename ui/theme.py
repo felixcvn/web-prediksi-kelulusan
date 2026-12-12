@@ -464,10 +464,146 @@ div[class*="st-key-ews-card-vark-form"] [data-testid="stRadio"] [role="radiogrou
 .stButton > button:disabled span{ color:#04211E !important; }
 
 /* Halaman formulir responden: batasi lebar agar baris teks nyaman dibaca.
-   Penanda .ews-form-page hanya ada di mode ?form=1. */
+   Penanda .ews-form-page hanya ada di mode ?form=1. Seluruh gaya di bawah
+   diskop ke halaman ini supaya dashboard/portal tidak ikut berubah. */
 body:has(.ews-form-page) .block-container{
-    max-width:960px !important;
+    max-width:880px !important; padding-top:2.6rem !important;
     margin-left:auto !important; margin-right:auto !important;
+}
+
+/* --- header & stepper --- */
+.rf-head{ display:flex; align-items:center; justify-content:space-between;
+    gap:16px; margin-bottom:22px; }
+.rf-brand{ display:flex; align-items:center; gap:13px; }
+.rf-mark{ display:grid; place-items:center; width:42px; height:42px; flex:0 0 42px;
+    border-radius:12px; background:var(--accent-soft); border:1px solid rgba(45,212,191,.34);
+    color:var(--accent); font-family:var(--mono); font-size:11px; font-weight:700;
+    letter-spacing:.08em; }
+.rf-title{ font-size:16px; font-weight:700; letter-spacing:-.015em; color:var(--text); }
+.rf-sub{ font-size:11px; color:var(--muted); margin-top:3px; }
+.rf-meta{ font-family:var(--mono); font-size:10.5px; color:var(--muted); white-space:nowrap;
+    background:var(--surface); border:1px solid var(--line); border-radius:999px;
+    padding:6px 13px; }
+.rf-stepper{ display:grid; grid-template-columns:repeat(6,1fr); gap:8px; margin-bottom:30px; }
+.rf-seg-bar{ display:block; height:4px; border-radius:99px; background:var(--line);
+    transition:background .25s ease; }
+.rf-seg.is-done .rf-seg-bar{ background:rgba(45,212,191,.42); }
+.rf-seg.is-active .rf-seg-bar{ background:var(--accent); }
+.rf-seg-label{ display:block; margin-top:8px; font-family:var(--mono); font-size:9px;
+    letter-spacing:.05em; text-transform:uppercase; color:var(--dim); }
+.rf-seg.is-active .rf-seg-label{ color:var(--accent); }
+.rf-seg.is-done .rf-seg-label{ color:var(--muted); }
+
+/* --- judul langkah --- */
+.rf-lead{ margin-bottom:20px; }
+.rf-lead h2{ margin:0 0 8px; font-size:24px; font-weight:700; line-height:1.25;
+    letter-spacing:-.03em; color:var(--text); text-wrap:balance; }
+.rf-lead p{ margin:0; max-width:62ch; font-size:13px; line-height:1.65; color:var(--muted); }
+
+/* --- kartu isian --- */
+body:has(.ews-form-page) div[class*="st-key-ews-card-form-"],
+body:has(.ews-form-page) div[class*="st-key-ews-card-vark-form"]{
+    padding:26px 28px !important; border-radius:14px !important;
+    background:var(--surface) !important; border:1px solid var(--line) !important;
+}
+body:has(.ews-form-page) [data-testid="stWidgetLabel"] p{ font-size:11.5px !important; }
+body:has(.ews-form-page) [data-testid="stMarkdownContainer"] p{ line-height:1.7; }
+
+/* --- radio sebagai kartu pilihan (VARK & aktivitas) --- */
+body:has(.ews-form-page) [data-testid="stRadio"] [role="radiogroup"]{ gap:10px; }
+body:has(.ews-form-page) [data-testid="stRadio"] [role="radiogroup"] > label{
+    width:100%; padding:14px 16px !important; min-height:0 !important; align-items:center !important;
+    border:1px solid var(--line); border-radius:12px; background:var(--surface-2);
+    transition:background .18s ease, border-color .18s ease, transform .18s ease;
+}
+body:has(.ews-form-page) [data-testid="stRadio"] [role="radiogroup"] > label:hover{
+    background:var(--accent-soft); border-color:rgba(45,212,191,.45); transform:translateX(2px);
+}
+body:has(.ews-form-page) [data-testid="stRadio"] [role="radiogroup"] > label:has(input:checked){
+    background:var(--accent-soft); border-color:var(--accent);
+}
+body:has(.ews-form-page) [data-testid="stRadio"] [role="radiogroup"] > label p{
+    font-size:13px !important; line-height:1.55 !important; color:var(--muted) !important;
+}
+body:has(.ews-form-page) [data-testid="stRadio"] [role="radiogroup"] > label:has(input:checked) p{
+    color:var(--text) !important; font-weight:600 !important;
+}
+body:has(.ews-form-page) [data-testid="stRadio"] [role="radiogroup"] > label:focus-within{
+    outline:2px solid var(--accent); outline-offset:2px;
+}
+body:has(.ews-form-page) div[class*="st-key-ews-card-vark-form"] [data-testid="stRadio"]{
+    margin:18px 0 4px;
+}
+/* --- progress kuis (bar custom, st.progress tidak dipakai di halaman ini) --- */
+.rf-qhead{ display:flex; align-items:center; gap:20px; margin:2px 0 22px; }
+.rf-qprog{ flex:1; height:5px; border-radius:99px; background:var(--line); overflow:hidden; }
+.rf-qprog > span{ display:block; height:100%; border-radius:99px; background:var(--accent);
+    transition:width .3s ease; }
+.rf-qhead .ews-quiz-progress-label{ padding-top:0; white-space:nowrap; }
+.ews-quiz-progress-label span{ display:block; margin-top:3px; color:var(--dim); font-size:9px; }
+body:has(.ews-form-page) [data-testid="stCheckbox"]{
+    background:var(--surface-2); border:1px solid var(--line); border-radius:12px;
+    padding:13px 16px; margin-top:10px;
+}
+body:has(.ews-form-page) [data-testid="stCheckbox"] p{ font-size:12.5px; }
+
+/* --- tombol navigasi --- */
+body:has(.ews-form-page) .stButton{ margin-top:8px; }
+body:has(.ews-form-page) .stButton > button{
+    min-height:46px; border-radius:12px; font-size:13px; font-weight:600;
+    transition:transform .16s ease, border-color .16s ease, background .16s ease;
+}
+body:has(.ews-form-page) .stButton > button:not(:disabled):hover{ transform:translateY(-1px); }
+body:has(.ews-form-page) .stButton > button:not(:disabled):active{ transform:scale(.985); }
+body:has(.ews-form-page) .stButton > button:focus-visible{
+    outline:2px solid var(--accent); outline-offset:2px;
+}
+body:has(.ews-form-page) .stButton > button:disabled{ opacity:.5; }
+
+/* --- checkbox persetujuan/konfirmasi --- */
+
+/* --- ringkasan sebelum kirim --- */
+.rf-review{ display:grid; grid-template-columns:1fr 1fr; gap:2px 30px; }
+.rf-review-row{ display:flex; align-items:baseline; justify-content:space-between; gap:16px;
+    padding:11px 0; border-bottom:1px solid var(--line); }
+.rf-review-row span{ color:var(--muted); font-size:11.5px; }
+.rf-review-row b{ color:var(--text); font-size:12.5px; font-weight:600; text-align:right; }
+.rf-review-vark{ margin-top:22px; padding:16px 18px; border-radius:12px;
+    background:var(--accent-soft); border:1px solid rgba(45,212,191,.28);
+    display:flex; flex-wrap:wrap; align-items:center; gap:6px 14px; }
+.rf-review-vark span{ color:var(--muted); font-size:11px; text-transform:uppercase;
+    letter-spacing:.08em; font-family:var(--mono); }
+.rf-review-vark b{ color:var(--text); font-size:15px; font-weight:700; letter-spacing:-.015em; }
+.rf-vark-scores{ margin-left:auto; font-family:var(--mono); font-size:11px; color:var(--accent); }
+
+/* --- halaman selesai --- */
+.rf-done-kicker{ color:var(--accent); font-family:var(--mono); font-size:10px;
+    font-weight:700; letter-spacing:.14em; text-transform:uppercase; margin-bottom:12px; }
+.rf-done h2{ margin:0 0 10px; font-size:26px; font-weight:700; letter-spacing:-.03em;
+    line-height:1.25; color:var(--text); }
+.rf-done p{ margin:0; max-width:58ch; color:var(--muted); font-size:13px; line-height:1.65; }
+.rf-code{ display:inline-block; margin:20px 0 18px; padding:12px 20px; border-radius:12px;
+    background:var(--accent-soft); border:1px solid rgba(45,212,191,.32);
+    color:var(--accent); font-family:var(--mono); font-size:24px; font-weight:700;
+    letter-spacing:.02em; }
+.rf-done .rf-done-note{ font-size:11.5px; color:var(--dim); }
+
+@media (max-width: 700px){
+    body:has(.ews-form-page) .block-container{ padding-top:1.6rem !important; }
+    .rf-head{ align-items:flex-start; }
+    .rf-title{ font-size:14px; }
+    .rf-sub{ font-size:10px; }
+    .rf-meta{ font-size:9.5px; padding:5px 10px; }
+    .rf-stepper{ gap:5px; margin-bottom:24px; }
+    .rf-seg-label{ display:none; }
+    .rf-lead h2{ font-size:20px; }
+    body:has(.ews-form-page) div[class*="st-key-ews-card-form-"],
+    body:has(.ews-form-page) div[class*="st-key-ews-card-vark-form"]{
+        padding:20px 18px !important;
+    }
+    .rf-review{ grid-template-columns:1fr; }
+    .rf-vark-scores{ margin-left:0; }
+    .rf-code{ font-size:20px; }
 }
 
 /* ---------- expander, table, progress ---------- */

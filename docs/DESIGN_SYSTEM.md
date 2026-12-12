@@ -148,6 +148,18 @@ Ketentuan:
   konten langsung terisi penuh. Karena tidak ada sidebar, tombol expand sidebar
   tidak pernah muncul dan tidak ada state yang bergantung pada `localStorage`.
   Formulir memakai kartu yang sama (`card()`) dengan pola kuis yang sama.
+- **Kerangka formulir** (`?form=1`): lebar 880px, header identitas (badge `EWS`,
+  judul, fakultas, chip `Langkah n / 6`), dan **stepper 6 segmen** (`rf-seg`)
+  menggantikan `st.progress` global. Tiap langkah punya judul + deskripsi sendiri
+  (`_rf_lead`). Radio VARK dan aktivitas menjadi **kartu pilihan full-width**
+  (`st.radio(..., width="stretch")`, `border-radius:12px`, state hover/checked/
+  focus-visible), tombol Kembali:Lanjut berproporsi `1 : 1.6` dengan tinggi 46px.
+  Progress kuis diganti bar custom `rf-qprog` + teks `Soal n dari 6`. Ringkasan
+  akhir memakai grid 2 kolom `rf-review-row` + blok profil aksen; nilai lolos
+  `html.escape`. Halaman selesai menampilkan kode responden sebagai kartu mono.
+  Di ≤700px label stepper disembunyikan dan grid ringkasan menjadi 1 kolom.
+  Semua selector didahului `body:has(.ews-form-page)` sehingga dashboard/portal
+  tidak ikut berubah.
 
 ---
 
