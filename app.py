@@ -1649,6 +1649,15 @@ def build_cohort_map(view: pd.DataFrame):
             ),
         ).add_to(fmap)
 
+    for radius_km, color in ((2, "#5EEAD4"), (5, "#FBBF24"), (10, "#FB7185")):
+        folium.Circle(
+            location=center,
+            radius=radius_km * 1000,
+            color=color, weight=1, opacity=0.5,
+            fill=False, dash_array="4 4",
+            tooltip=f"Radius {radius_km} km dari kampus",
+        ).add_to(fmap)
+
     # Garis rute kasus High Risk -> kampus
     fg = folium.FeatureGroup(name="Rute High Risk")
     for _, r in sample[sample["status_risiko"] == "High Risk"].iterrows():
@@ -1664,6 +1673,25 @@ def build_cohort_map(view: pd.DataFrame):
 # =========================================================
 # 10. ROLE 2 — PORTAL SIMULASI MAHASISWA
 # =========================================================
+def mobility_class(mli: float) -> str:
+    """Kelas beban komuter deskriptif dari Mobility Load Index (0–1)."""
+    if mli < 0.20:
+        return "Ringan"
+    if mli < 0.45:
+        return "Sedang"
+    return "Berat"
+
+
+MOBILITY_CLASSES = ["Ringan", "Sedang", "Berat"]
+
+
+def _portal_on_semester_change():
+    # SKS mengikuti semester: reset ke default saat semester diubah agar
+    # nilai lama tidak melewati batas maksimum slider baru.
+    sem = int(st.session_state.get("portal_sem", 6))
+    st.session_state["portal_sks"] = min(20 * sem, 24 * sem)
+
+
 def render_student_portal():
     C.section("Simulasi analisis risiko studi mandiri", "portal mahasiswa")
     st.caption(
@@ -1677,15 +1705,29 @@ def render_student_portal():
     # ---------------- KIRI: input akademik, aktivitas, VARK ----------------
     with left:
         step_header(1, "Data akademik")
+        n1, n2 = st.columns(2)
+        with n1:
+            nama = st.text_input("Nama lengkap", key="portal_nama", placeholder="Nama Anda")
+        with n2:
+            nim = st.text_input("NIM", key="portal_nim", max_chars=15, placeholder="8–15 digit")
         prodi = st.selectbox("Program Studi", PRODI_LIST)
         c1, c2 = st.columns(2)
         with c1:
             ipk = st.slider("IPK Saat Ini", 0.0, 4.0, 3.20, 0.01, help="IPK kumulatif terakhir (SIAKAD)")
         with c2:
-            semester = st.slider("Semester Saat Ini", 1, 14, 6, 1)
+            semester = st.slider(
+                "Semester Saat Ini", 1, 6, 6, 1, key="portal_sem",
+                on_change=_portal_on_semester_change,
+                help="Simulasi dibatasi sampai semester 6.",
+            )
         c3, c4 = st.columns(2)
         with c3:
-            sks = st.slider("Total SKS Ditempuh", 0, 150, 95, 1, help="SKS lulus, mengarah ke 144 SKS + skripsi")
+            sks_max = 24 * semester
+            sks_default = 20 * semester
+            sks = st.slider(
+                "Total SKS Ditempuh", 0, sks_max, sks_default, 1, key="portal_sks",
+                help=f"SKS lulus; maksimum {sks_max} untuk semester {semester} (±24 SKS/semester).",
+            )
         with c4:
             beasiswa = st.selectbox("Status Beasiswa", ["Tidak", "Ya"], help="KIP, Bidikmuda, prestasi, dsb.")
 
@@ -1738,6 +1780,15 @@ def render_student_portal():
                     route_geom, color="#2DD4BF", weight=3, opacity=0.9
                 ).add_to(fmap)
 
+            for radius_km, color in ((2, "#5EEAD4"), (5, "#FBBF24"), (10, "#FB7185")):
+                folium.Circle(
+                    location=list(CAMPUS_COORDS),
+                    radius=radius_km * 1000,
+                    color=color, weight=1, opacity=0.55,
+                    fill=False, dash_array="4 4",
+                    tooltip=f"Radius {radius_km} km dari kampus",
+                ).add_to(fmap)
+
             clicked = st_folium(
                 fmap, height=340, use_container_width=True, key="pin_map",
                 returned_objects=["last_clicked"],
@@ -1763,10 +1814,17 @@ def render_student_portal():
             durasi_menit = spatial["durasi_menit"]
 
         mli = mobility_load_index(jarak_km, durasi_menit)
-        sc1, sc2, sc3 = st.columns(3)
+        kelas = mobility_class(mli)
+        jam_mingguan = durasi_menit * 5 / 60
+        sc1, sc2, sc3, sc4 = st.columns(4)
         sc1.metric("Jarak rute", f"{jarak_km:.1f} km")
-        sc2.metric("Durasi harian", f"{durasi_menit:.0f} mnt")
-        sc3.metric("Beban mobilitas", f"{mli:.2f}")
+        sc2.metric("Durasi", f"{durasi_menit:.0f} mnt")
+        sc3.metric("Beban", f"{mli:.2f}")
+        sc4.metric("Kelas", kelas)
+        st.caption(
+            f"Estimasi komuter **{jam_mingguan:.1f} jam/minggu** (5 hari kuliah). "
+            f"Durasi = pulang-pergi harian. Kelas beban: <0.20 Ringan · 0.20–0.45 Sedang · ≥0.45 Berat."
+        )
         st.caption(f"Sumber perhitungan: **{spatial['sumber']}** • koordinat pin "
                    f"`{pin_lat:.5f}, {pin_lon:.5f}`")
 
@@ -1868,11 +1926,13 @@ def render_student_portal():
     st.divider()
 
     # ---------------- Tombol aksi utama ----------------
+    nama_ok = len((nama or "").strip()) >= 3
+    nim_ok = bool(re.fullmatch(r"\d{8,15}", (nim or "").strip()))
     analyze = st.button(
         "Jalankan analisis risiko studi",
         type="primary",
         width="stretch",
-        disabled=not completed,
+        disabled=not (completed and nama_ok and nim_ok),
     )
 
     if not completed:
@@ -1880,6 +1940,8 @@ def render_student_portal():
             f"Analisis akan tersedia setelah seluruh {len(VARK_QUESTIONS)} "
             "jawaban tersimpan."
         )
+    elif not nama_ok or not nim_ok:
+        st.caption("Lengkapi nama lengkap (minimal 3 karakter) dan NIM (8–15 digit) untuk menjalankan analisis.")
 
     if analyze:
         progressive_ratio = float(np.clip(sks / max(semester * 20, 1), 0.0, 1.2)) / 1.2
@@ -1898,10 +1960,13 @@ def render_student_portal():
                 "ipk": ipk, "sks": sks, "semester": semester, "beasiswa": beasiswa,
                 "aktivitas": aktivitas, "prodi": prodi,
                 "jarak_km": jarak_km, "durasi_menit": durasi_menit, "mli": mli,
+                "kelas_beban": kelas,
+                "nama": nama.strip(), "nim": nim.strip(),
                 "feats": feats,
             }
 
         # Jejak eksekusi untuk reproduksibilitas; kegagalan DB tidak memblokir UI.
+        # Nama/NIM sengaja tidak ditulis ke runs agar telemetri tetap anonim.
         try:
             pred = st.session_state.result["pred"]
             db.log_run({
@@ -1927,7 +1992,10 @@ def render_student_result(res: dict):
     status = classify_risk(risk)
     tone = RISK_COLORS[status]
 
-    C.section("Hasil proyeksi risiko", f"soft-voting ensemble · {status}")
+    C.section(
+        f"Hasil proyeksi risiko — {res.get('nama', 'Mahasiswa')}",
+        f"soft-voting ensemble · {status}",
+    )
     with card("result"):
         c1, c2 = st.columns([1, 1.35], gap="large")
         with c1:
@@ -1948,8 +2016,10 @@ def render_student_result(res: dict):
                 unsafe_allow_html=True,
             )
             st.caption(
-                f"Profil **{res['profile']}** • komuter **{res['jarak_km']:.1f} km / "
-                f"{res['durasi_menit']:.0f} mnt** • beban **{res['mli']:.2f}**"
+                f"NIM **{res.get('nim', '-')}** • semester **{res['semester']}** • "
+                f"{res['sks']} SKS • profil **{res['profile']}** • komuter "
+                f"**{res['jarak_km']:.1f} km / {res['durasi_menit']:.0f} mnt** • "
+                f"beban **{res['mli']:.2f}** ({res.get('kelas_beban', mobility_class(res['mli']))})"
             )
         with c2:
             C.panel_head("Komposisi soft-voting", "ambang 0.50")
@@ -2157,7 +2227,7 @@ def render_research_form():
                     '</div>',
                     unsafe_allow_html=True,
                 )
-                ok = st.checkbox("Saya sudah membaca dan setuju berpartisipasi.", key="rf_consent")
+            ok = st.checkbox("Saya sudah membaca dan setuju berpartisipasi.", key="rf_consent")
         if not ok:
             st.caption("Centang persetujuan untuk mengaktifkan tombol.")
         if st.button("Mulai mengisi", type="primary", width="stretch", disabled=not ok):
@@ -2205,7 +2275,11 @@ def render_research_form():
             c7, c8 = st.columns(2)
             c7.slider("IPK saat lulus", 0.0, 4.0, float(saved.get("ipk") or 3.20), 0.01, key="rf_ipk")
             c8.slider("Total SKS lulus", 0, 200, int(saved.get("sks") or 144), 1, key="rf_sks")
-        st.caption("Kirim ulang dengan NIM yang sama akan memperbarui jawaban sebelumnya.")
+            st.markdown(
+                '<div class="rf-note">Kirim ulang dengan NIM yang sama akan '
+                'memperbarui jawaban sebelumnya.</div>',
+                unsafe_allow_html=True,
+            )
 
         b1, b2 = st.columns([1, 1.6], gap="small")
         if b1.button("← Kembali", key="rf_back_1", width="stretch"):

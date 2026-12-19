@@ -139,11 +139,21 @@ Ketentuan:
   menjadi satu kolom.
 - Rail KPI: 6 kolom pada ≥1151px, 3 kolom pada 641–1150px, dan 2 kolom pada
   ≤640px. Label tidak pernah terpotong (diuji 1600/1280/1024/768/390px).
-- Portal Mahasiswa: baris atas dua kolom — *Data akademik + Aktivitas* di kiri,
-  *Lokasi & metrik spasial* di kanan. Kuesioner VARK 6 indikator memakai pola
-  **satu soal per layar** (kicker `PERTANYAAN nn`, radio tunggal, progress,
-  tombol Sebelumnya/Lanjut) sehingga tidak butuh grid responsif dan tinggi
-  section tetap ringkas.
+- Portal Mahasiswa: baris atas dua kolom — *Data akademik (Nama, NIM, prodi,
+  IPK, semester 1–6, SKS, beasiswa) + Aktivitas* di kiri, *Lokasi & metrik
+  spasial* di kanan. **SKS mengikuti semester**: slider `0 – 24 × semester`,
+  default `20 × semester`, dan di-reset lewat callback saat semester berubah.
+  Nama/NIM hanya untuk personalisasi hasil dan validasi tombol analisis;
+  keduanya tidak ditulis ke tabel telemetri `runs`. Kuesioner VARK 6 indikator
+  memakai pola **satu soal per layar** (kicker `PERTANYAAN nn`, radio tunggal,
+  progress, tombol Sebelumnya/Lanjut) sehingga tidak butuh grid responsif dan
+  tinggi section tetap ringkas.
+- **Aksen spasial portal**: peta menampilkan cincin radius 2/5/10 km dari
+  kampus; panel metrik berisi jarak rute, durasi PP harian, indeks beban
+  mobilitas (MLI), dan kelas beban deskriptif (`mobility_class`: <0.20 Ringan,
+  0.20–0.45 Sedang, ≥0.45 Berat) plus estimasi jam komuter per minggu
+  (`durasi × 5 / 60`). Semua turunan tampilan; `compute_spatial_metrics` tidak
+  berubah.
 - Halaman formulir responden (`?form=1`) tidak merender sidebar/topbar sehingga
   konten langsung terisi penuh. Karena tidak ada sidebar, tombol expand sidebar
   tidak pernah muncul dan tidak ada state yang bergantung pada `localStorage`.
@@ -155,12 +165,19 @@ Ketentuan:
   dengan kicker `Bagian nn`; deskripsi dibatasi 64ch.
 - **Kartu isian** memakai permukaan gradien, border tipis, radius 18px, dan
   label field monospace uppercase. Halaman persetujuan memakai grid dua kolom:
-  ringkasan penelitian di kiri, fakta singkat + checkbox di kanan. Identitas
-  akademik dikelompokkan `rf-group`. Formulir tetap memakai `html.escape`.
+  ringkasan penelitian di kiri, fakta singkat di kanan, lalu checkbox
+  persetujuan selebar kartu di bawahnya. Identitas akademik dikelompokkan
+  `rf-group` dengan catatan `rf-note` di dalam kartu. Formulir tetap memakai
+  `html.escape`.
 - **Opsi pilihan** adalah kartu kustom tanpa radio native: huruf A–D di kiri,
   indikator pilihan di kanan, state hover/checked/focus-visible. Aktivitas
   disusun 2×2 di desktop dan 1 kolom di mobile. VARK tetap satu indikator per
-  layar dengan nomor besar `rf-qno`, bar progres, dan hitungan `nn / 06`.
+  layar dengan nomor besar `rf-qno` (disembunyikan di ≤700px), bar progres, dan
+  hitungan `nn / 06`.
+- **Kontrol formulir**: checkbox dan wrapper `stElementContainer`-nya dibuat
+  selebar penuh (`width:100% !important`) agar sejajar kartu dan tombol. Tombol
+  primary nonaktif memakai latar teal gelap `#153B39` dengan teks `#8FB5B1`
+  agar tetap terbaca; jarak atas mobile dinaikkan ke 2.2rem.
 - Ringkasan akhir memakai grid 2 kolom `rf-review-row` + blok profil aksen;
   halaman selesai memakai segel centang, judul serif, dan kartu kode responden.
   Di ≤700px stepper tetap menampilkan label, kartu lebih rapat, semua kolom

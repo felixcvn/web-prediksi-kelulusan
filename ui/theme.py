@@ -583,6 +583,8 @@ body:has(.ews-form-page) [data-testid="stSlider"] [data-testid="stThumbValue"]{
 .rf-group span{ font-family:var(--mono); font-size:8.5px; color:var(--accent); letter-spacing:.08em; }
 .rf-group b{ font-size:10px; font-weight:600; letter-spacing:.12em; text-transform:uppercase; color:#DDE9E7; }
 .rf-group i{ margin-left:auto; font-style:normal; font-size:10px; color:var(--dim); white-space:nowrap; }
+.rf-note{ margin:16px 0 0; padding-top:13px; border-top:1px solid rgba(255,255,255,.06);
+    font-size:10.5px; line-height:1.6; color:var(--dim); }
 
 /* --- kartu persetujuan --- */
 .rf-facts{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; margin-bottom:26px; }
@@ -682,10 +684,14 @@ body:has(.ews-form-page) div[class*="st-key-rf_aktivitas"] [role="radiogroup"] >
 
 /* --- checkbox --- */
 body:has(.ews-form-page) [data-testid="stCheckbox"]{
-    margin-top:12px; padding:13px 16px; border-radius:12px;
+    margin-top:14px; padding:13px 16px; border-radius:12px; width:100%;
     background:rgba(255,255,255,.025); border:1px solid rgba(255,255,255,.07);
     transition:background .18s ease, border-color .18s ease;
 }
+body:has(.ews-form-page) [data-testid="stElementContainer"]:has(> [data-testid="stCheckbox"]){
+    width:100% !important; max-width:100% !important;
+}
+body:has(.ews-form-page) [data-testid="stCheckbox"] label{ width:100%; }
 body:has(.ews-form-page) [data-testid="stCheckbox"]:has(input:checked){
     background:rgba(45,212,191,.055); border-color:rgba(94,234,212,.24);
 }
@@ -724,7 +730,16 @@ body:has(.ews-form-page) .stButton > button:focus-visible{
     outline:2px solid rgba(143,241,228,.9); outline-offset:2px;
 }
 body:has(.ews-form-page) .stButton > button:disabled{
-    opacity:.34 !important; box-shadow:none !important; transform:none !important;
+    opacity:.55 !important; box-shadow:none !important; transform:none !important;
+}
+body:has(.ews-form-page) .stButton > button[kind="primary"]:disabled{
+    background:#153B39 !important; border:1px solid #23524F !important;
+    color:#8FB5B1 !important; opacity:1 !important;
+}
+body:has(.ews-form-page) .stButton > button[kind="primary"]:disabled p,
+body:has(.ews-form-page) .stButton > button[kind="primary"]:disabled div,
+body:has(.ews-form-page) .stButton > button[kind="primary"]:disabled span{
+    color:#8FB5B1 !important;
 }
 body:has(.ews-form-page) [data-testid="stCaptionContainer"] p{
     color:var(--dim) !important; font-size:10.5px !important;
@@ -789,7 +804,7 @@ body:has(.ews-form-page) [data-testid="stMetricValue"]{
 
 @media (max-width: 700px){
     body:has(.ews-form-page) .block-container{
-        padding-top:1.6rem !important; padding-bottom:3rem !important;
+        padding-top:2.2rem !important; padding-bottom:3rem !important;
     }
     body:has(.ews-form-page) [data-testid="stHorizontalBlock"]{ gap:10px !important; }
     .rf-head{ gap:12px; padding-bottom:14px; margin-bottom:20px; }
@@ -834,7 +849,7 @@ body:has(.ews-form-page) [data-testid="stMetricValue"]{
     body:has(.ews-form-page) div[class*="st-key-rf_aktivitas"] [role="radiogroup"]{
         grid-template-columns:1fr;
     }
-    .rf-qno{ font-size:44px; }
+    .rf-qno{ display:none; }
     .rf-question{ font-size:22px; }
     .rf-review{ grid-template-columns:1fr; }
     .rf-vark-scores{ margin-left:0; }
