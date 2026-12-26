@@ -7,44 +7,51 @@ logika data. Warna diambil dari ui.theme agar konsisten dengan grafik.
 
 from __future__ import annotations
 
+import html
+
 import streamlit as st
 
-from .theme import ACCENT, DIM, MUTED, RISK_COLORS, SERIES
+from .theme import DIM, MUTED, RISK_COLORS, SERIES
 
 
 # ---------------------------------------------------------------------------
-# Sparkline SVG (inline, tanpa dependensi grafik)
+# Measurement strip (signature "lembar pemantauan")
 # ---------------------------------------------------------------------------
-def _sparkline_svg(values, color: str, width: int = 190, height: int = 30) -> str:
-    vals = [float(v) for v in (values or []) if v is not None]
-    if len(vals) < 2:
-        return ""
-    lo, hi = min(vals), max(vals)
-    span = (hi - lo) or 1.0
-    n = len(vals)
-    pts = []
-    for i, v in enumerate(vals):
-        x = 1 + i * (width - 2) / (n - 1)
-        y = height - 3 - (v - lo) / span * (height - 8)
-        pts.append((x, y))
-    line = " ".join(f"{x:.1f},{y:.1f}" for x, y in pts)
-    area = (
-        f"M{pts[0][0]:.1f},{height - 1} "
-        + "L" + " L".join(f"{x:.1f},{y:.1f}" for x, y in pts)
-        + f" L{pts[-1][0]:.1f},{height - 1} Z"
-    )
-    uid = f"sp{abs(hash((color, len(vals), round(vals[0], 4), round(vals[-1], 4)))) % 100000}"
-    return (
-        f'<svg class="spark" viewBox="0 0 {width} {height}" '
-        f'preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">'
-        f'<defs><linearGradient id="{uid}" x1="0" y1="0" x2="0" y2="1">'
-        f'<stop offset="0%" stop-color="{color}" stop-opacity=".26"/>'
-        f'<stop offset="100%" stop-color="{color}" stop-opacity="0"/>'
-        f"</linearGradient></defs>"
-        f'<path d="{area}" fill="url(#{uid})"/>'
-        f'<polyline points="{line}" fill="none" stroke="{color}" stroke-width="1.4" '
-        f'stroke-linejoin="round" stroke-linecap="round"/>'
-        f"</svg>"
+def _clamp(value: float | None, low: float = 0.0, high: float = 1.0) -> float:
+    try:
+        return max(low, min(high, float(value)))
+    except (TypeError, ValueError):
+        return low
+
+
+def measure_strip(items) -> None:
+    """Deretan hasil ukur: nilai mono, pita rentang, dan catatan acuan.
+
+    Setiap item: label, value, unit, tag, fill, marker, foot_l, foot_r.
+    `fill` dan `marker` memakai skala 0–1 relatif terhadap lebar pita.
+    """
+    cells = []
+    for item in items:
+        fill = _clamp(item.get("fill"))
+        marker = _clamp(item.get("marker", fill))
+        unit = f'<span class="unit">{html.escape(str(item["unit"]))}</span>' if item.get("unit") else ""
+        label = html.escape(str(item.get("label", "")))
+        tag = html.escape(str(item.get("tag", "")))
+        foot_l = html.escape(str(item.get("foot_l", "")))
+        foot_r = html.escape(str(item.get("foot_r", "")))
+        cells.append(
+            '<div class="ews-measure">'
+            f'<div class="ews-measure-top"><span class="ews-measure-label">{label}</span>'
+            f'<span class="ews-measure-tag">{tag}</span></div>'
+            f'<div class="ews-measure-value">{item.get("value", "")}{unit}</div>'
+            f'<div class="ews-measure-track"><span style="width:{fill * 100:.1f}%"></span>'
+            f'<i style="left:{marker * 100:.1f}%"></i></div>'
+            f'<div class="ews-measure-foot"><span>{foot_l}</span><b>{foot_r}</b></div>'
+            "</div>"
+        )
+    st.markdown(
+        '<div class="ews-measure-grid">' + "".join(cells) + "</div>",
+        unsafe_allow_html=True,
     )
 
 
@@ -58,11 +65,8 @@ def kpi_tile(
     delta: str | None = None,
     delta_kind: str = "neutral",  # good | bad | neutral
     note: str = "",
-    spark=None,
-    color: str = ACCENT,
 ) -> None:
-    """Kartu KPI padat: label uppercase, angka mono, delta, sparkline."""
-    spark_html = _sparkline_svg(spark, color) if spark is not None else ""
+    """Kartu KPI padat: label sentence case, angka mono, delta dan catatan."""
     foot = ""
     if delta or note:
         delta_html = (
@@ -73,13 +77,9 @@ def kpi_tile(
     st.markdown(
         f"""
         <div class="ews-kpi">
-            <div class="ews-kpi-label">
-                <span>{label}</span>
-                <span class="dot" style="background:{color}"></span>
-            </div>
+            <div class="ews-kpi-label"><span>{label}</span></div>
             <div class="ews-kpi-value">{value}{unit_html}</div>
             {foot}
-            {spark_html}
         </div>
         """,
         unsafe_allow_html=True,
@@ -104,10 +104,10 @@ def topbar(kicker: str, title: str, chips=None, live: str | None = None) -> None
         f"""
         <div class="ews-topbar">
             <div class="ews-topbar-left">
-                <div class="ews-topbar-mark">🎓</div>
+                <div class="ews-topbar-mark">EWS</div>
                 <div>
-                    <span class="ews-topbar-kicker">{kicker}</span>
                     <span class="ews-topbar-title">{title}</span>
+                    <span class="ews-topbar-kicker">{kicker}</span>
                 </div>
             </div>
             <div class="ews-topbar-right">{right}</div>
@@ -157,21 +157,21 @@ def callout(text: str, value: str | None = None, color: str = MUTED) -> None:
 # Badge & pill
 # ---------------------------------------------------------------------------
 _BADGE = {
-    "Safe": ("safe", "🟢", "AMAN"),
-    "Warning": ("warning", "🟡", "PERINGATAN"),
-    "High Risk": ("risk", "🔴", "HIGH RISK"),
+    "Safe": ("safe", "Aman"),
+    "Warning": ("warning", "Peringatan"),
+    "High Risk": ("risk", "High risk"),
 }
 
 
 def badge_html(status: str) -> str:
-    cls, icon, text = _BADGE.get(status, ("safe", "•", status.upper()))
-    return f'<span class="ews-badge ews-badge-{cls}">{icon} {text}</span>'
+    cls, text = _BADGE.get(status, ("safe", status))
+    return f'<span class="ews-badge ews-badge-{cls}"><i></i>{text}</span>'
 
 
 def badge(status: str, text: str | None = None) -> None:
-    cls, icon, default = _BADGE.get(status, ("safe", "•", status.upper()))
+    cls, default = _BADGE.get(status, ("safe", status))
     st.markdown(
-        f'<span class="ews-badge ews-badge-{cls}">{icon} {text or default}</span>',
+        f'<span class="ews-badge ews-badge-{cls}"><i></i>{text or default}</span>',
         unsafe_allow_html=True,
     )
 
@@ -215,6 +215,7 @@ def note(html: str) -> None:
 
 
 __all__ = [
+    "measure_strip",
     "kpi_tile",
     "topbar",
     "panel_head",

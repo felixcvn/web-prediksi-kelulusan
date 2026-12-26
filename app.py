@@ -66,13 +66,13 @@ except Exception:  # pragma: no cover - dependensi opsional
 st.set_page_config(
     page_title="EWS Kelulusan Fasilkom UNEJ",
     layout="wide",
-    initial_sidebar_state="expanded",
+    initial_sidebar_state="auto",
 )
 
 # ---------------------------------------------------------------
-# Tema global (dark monitoring console) - lihat ui/theme.py
+# Tema global "Lembar pemantauan" (terang default) - lihat ui/theme.py
 # ---------------------------------------------------------------
-theme_mode = "light" if st.session_state.get("theme_mode", False) else "dark"
+theme_mode = "dark" if st.session_state.get("theme_mode", False) else "light"
 inject_theme(theme_mode)
 
 # ---------------------------------------------------------------
@@ -106,10 +106,10 @@ VARK_MODALITIES = ["Visual", "Aural", "Read/Write", "Kinesthetic"]
 VARK_COLORS = dict(zip(VARK_MODALITIES, SERIES))
 
 VARK_META = {
-    "Visual":      {"icon": "👁️", "desc": "Diagram, grafik, peta konsep, warna."},
-    "Aural":       {"icon": "👂", "desc": "Penjelasan lisan, diskusi, rekaman audio."},
-    "Read/Write":  {"icon": "📖", "desc": "Catatan tertulis, ringkasan, bacaan teks."},
-    "Kinesthetic": {"icon": "🖐️", "desc": "Praktik langsung, lab, eksperimen, proyek."},
+    "Visual":      {"desc": "Diagram, grafik, peta konsep, warna."},
+    "Aural":       {"desc": "Penjelasan lisan, diskusi, rekaman audio."},
+    "Read/Write":  {"desc": "Catatan tertulis, ringkasan, bacaan teks."},
+    "Kinesthetic": {"desc": "Praktik langsung, lab, eksperimen, proyek."},
 }
 
 # --- Kuesioner VARK 6 indikator ---
@@ -569,8 +569,7 @@ def render_alumni_data_tab(alumni: pd.DataFrame) -> None:
     C.section("Data alumni aktual", "sumber penelitian")
     if alumni.empty:
         st.error(
-            "File alumni belum ditemukan pada folder DATA. Dashboard menggunakan data sintetis sebagai fallback.",
-            icon="⚠️",
+            "File alumni belum ditemukan pada folder DATA. Dashboard menggunakan data sintetis sebagai fallback."
         )
         return
 
@@ -629,8 +628,7 @@ def render_alumni_data_tab(alumni: pd.DataFrame) -> None:
         st.info(
             "Sebelum membuat label tepat waktu/terlambat, tetapkan dulu batas resmi penelitian "
             "(misalnya berdasarkan masa studi kurikulum). Jangan memakai lama studi sebagai fitur prediksi "
-            "jika lama studi juga dipakai untuk membentuk target, karena dapat menyebabkan data leakage.",
-            icon="ℹ️",
+            "jika lama studi juga dipakai untuk membentuk target, karena dapat menyebabkan data leakage."
         )
 
     table = alumni[["nim", "nama", "prodi", "jenis_kelamin", "ipk", "sks", "tahun_lulus", "lama_studi_bulan", "predikat"]].copy()
@@ -652,7 +650,7 @@ def render_alumni_data_tab(alumni: pd.DataFrame) -> None:
             column_config={"IPK": st.column_config.NumberColumn(format="%.2f"), "Lama Studi (bulan)": st.column_config.NumberColumn(format="%.2f")},
         )
         st.download_button(
-            "⬇️ Unduh data alumni tersamar (CSV)",
+            "Unduh data alumni tersamar (CSV)",
             data=table.to_csv(index=False).encode("utf-8"),
             file_name="data_alumni_tersamar.csv",
             mime="text/csv",
@@ -764,27 +762,27 @@ def recommend_interventions(row) -> list:
     """
     actions = []
     if row.get("ipk", 4.0) < 2.75:
-        actions.append("📚 Pendampingan akademik intensif (tutor sebaya) untuk 2 mata kuliah dengan nilai terendah.")
+        actions.append("Pendampingan akademik intensif (tutor sebaya) untuk 2 mata kuliah dengan nilai terendah.")
     if row.get("sks", 999) and row["sks"] < row.get("semester", 1) * 14:
-        actions.append("🗓️ Audit rencana studi: sinkronkan beban SKS dengan target 144 SKS & skripsi.")
+        actions.append("Audit rencana studi: sinkronkan beban SKS dengan target 144 SKS & skripsi.")
     if row.get("durasi_menit", 0) > 90:
-        actions.append("🏠 Durasi komuter ekstrem: tawarkan izin tinggal asrama/kost dekat kampus saat periode ujian.")
+        actions.append("Durasi komuter ekstrem: tawarkan izin tinggal asrama/kost dekat kampus saat periode ujian.")
     elif row.get("durasi_menit", 0) > 60:
-        actions.append("🚌 Durasi komuter tinggi: fasilitasi opsi carpool/shuttle kampus atau jadwal kuliah terpadu 3 hari.")
+        actions.append("Durasi komuter tinggi: fasilitasi opsi carpool/shuttle kampus atau jadwal kuliah terpadu 3 hari.")
     if row.get("jarak_km", 0) > 15:
-        actions.append("🗺️ Jarak rute jauh: prioritaskan penjadwalan kelas pagi/langsung berurutan.")
+        actions.append("Jarak rute jauh: prioritaskan penjadwalan kelas pagi/langsung berurutan.")
     if row.get("aktivitas_int", 0) >= 2 or row.get("aktivitas", "") in ("Sedang (10-20 jam/minggu)", "Berat (> 20 jam/minggu)"):
-        actions.append("⚖️ Beban aktivitas luar kampus padat: bantu negosiasi ulang jam kerja/organisasi.")
+        actions.append("Beban aktivitas luar kampus padat: bantu negosiasi ulang jam kerja/organisasi.")
     if row.get("vark_dominan") == "Kinesthetic":
-        actions.append("🔬 Gaya belajar kinesthetic: arahkan ke mata kuliah berbasis proyek/lab & asistensi praktikum.")
+        actions.append("Gaya belajar kinesthetic: arahkan ke mata kuliah berbasis proyek/lab & asistensi praktikum.")
     elif row.get("vark_dominan") == "Aural":
-        actions.append("🎧 Gaya belajar aural: dorong keikutsertaan kelompok diskusi & sesi tanya-jawab.")
+        actions.append("Gaya belajar aural: dorong keikutsertaan kelompok diskusi & sesi tanya-jawab.")
     elif row.get("vark_dominan") == "Visual":
-        actions.append("📐 Gaya belajar visual: sertakan modul diagram/peta konsep pada materi penguatan.")
+        actions.append("Gaya belajar visual: sertakan modul diagram/peta konsep pada materi penguatan.")
     if row.get("beasiswa", "Tidak") == "Tidak" and row.get("ipk", 0) >= 3.0:
-        actions.append("💰 IPK memenuhi syarat: rekomendasikan pendaftaran beasiswa prestasi semester depan.")
+        actions.append("IPK memenuhi syarat: rekomendasikan pendaftaran beasiswa prestasi semester depan.")
     if not actions:
-        actions.append("✅ Performa baik — jadikan mentor sebaya bagi mahasiswa berisiko lain.")
+        actions.append("Performa baik — jadikan mentor sebaya bagi mahasiswa berisiko lain.")
     return actions
 
 
@@ -811,7 +809,7 @@ def render_model_evaluation() -> None:
         hero_left, hero_right = st.columns([1.05, 1.6], gap="large")
         with hero_left:
             st.markdown(
-                '<div class="ews-eval-eyebrow">MODEL TERBAIK SEMENTARA</div>',
+                '<div class="ews-eval-eyebrow">Model terbaik sementara</div>',
                 unsafe_allow_html=True,
             )
             st.markdown(
@@ -900,8 +898,7 @@ def render_model_evaluation() -> None:
         )
         st.warning(
             "Status saat ini: evaluasi belum terhubung ke y_true dan probabilitas hasil test set. "
-            "Ganti MOCK_METRICS dan MOCK_CONFUSION_MATRICES setelah pipeline training final tersedia.",
-            icon="⚠️",
+            "Ganti MOCK_METRICS dan MOCK_CONFUSION_MATRICES setelah pipeline training final tersedia."
         )
 
 
@@ -932,7 +929,7 @@ if not FORM_MODE:
         st.markdown(
             """
             <div class="ews-brand">
-                <div class="ews-brand-mark">🎓</div>
+                <div class="ews-brand-mark">EWS</div>
                 <div>
                     <div class="ews-brand-title">EWS Kelulusan</div>
                     <div class="ews-brand-sub">Fasilkom · UNEJ</div>
@@ -943,11 +940,11 @@ if not FORM_MODE:
         )
         st.divider()
         st.toggle(
-            "Gunakan mode terang",
+            "Gunakan mode gelap",
             key="theme_mode",
-            help="Aktifkan tema dengan latar terang dan kontras teks yang lebih tinggi.",
+            help="Mode arsip gelap untuk ruangan redup; mode terang adalah tampilan utama.",
         )
-        st.caption("Tema aktif: " + ("terang" if st.session_state.theme_mode else "gelap"))
+        st.caption("Tema aktif: " + ("gelap" if st.session_state.theme_mode else "terang"))
         st.divider()
         role = st.radio(
             "Navigasi",
@@ -962,7 +959,7 @@ if not FORM_MODE:
             except Exception:
                 pass
         st.divider()
-        with st.expander("⚙️ Info Model & Metode", expanded=False):
+        with st.expander("Info model dan metode", expanded=False):
             st.markdown(
                 "- **Arsitektur:** Two-Layer Soft-Voting Ensemble\n"
                 "- **Base classifier:** SVM (RBF) + Random Forest\n"
@@ -978,13 +975,13 @@ if not FORM_MODE:
     # Shared header — topbar ringkas, bukan hero besar
     C.topbar(
         kicker="Fakultas Ilmu Komputer · Universitas Jember",
-        title="EWS Kelulusan — Cohort Monitor",
+        title="EWS Kelulusan — Lembar Pemantauan Kohort",
         chips=[
-            ("sumber", "Alumni aktual" if ALUMNI_DATA_AVAILABLE else "Data sintetis"),
-            ("variabel", "IPK · SKS · Lama studi"),
-            ("status", "Analisis historis"),
+            ("sumber", "Alumni 2021–2025" if ALUMNI_DATA_AVAILABLE else "Data sintetis"),
+            ("baris", "1.111" if ALUMNI_DATA_AVAILABLE else "—"),
+            ("status", "Retrospektif"),
         ],
-        live="alumni aktual + simulasi" if ALUMNI_DATA_AVAILABLE else "data sintetis",
+        live="data alumni aktual" if ALUMNI_DATA_AVAILABLE else "data sintetis",
     )
 
 
@@ -1035,8 +1032,7 @@ def render_feature_contribution_tab(alumni: pd.DataFrame) -> None:
 
     st.warning(
         "Kontribusi numerik VARK, spasial, akademik, dan aktivitas belum dapat dihitung dari file alumni ini saja. "
-        "Lama studi tidak boleh dipakai sebagai fitur ketika dipakai untuk membentuk target, karena berisiko data leakage.",
-        icon="⚠️",
+        "Lama studi tidak boleh dipakai sebagai fitur ketika dipakai untuk membentuk target, karena berisiko data leakage."
     )
     with st.expander("Rancangan kontribusi fitur setelah data lengkap", expanded=False):
         st.markdown(
@@ -1049,403 +1045,6 @@ def render_feature_contribution_tab(alumni: pd.DataFrame) -> None:
 
 
 def render_dashboard_dpa():
-    df = generate_mock_students()
-    alumni = load_alumni_data()
-
-    # ---------------- Filter interaktif ----------------
-    C.section("Filter kohort", f"{len(df):,} mahasiswa terpantau")
-    f1, f2, f3, f4 = st.columns([1.4, 1.4, 1.2, 1.0])
-    with f1:
-        prodi_filter = st.multiselect("Program Studi", PRODI_LIST, default=PRODI_LIST)
-    with f2:
-        risk_filter = st.multiselect("Status Risiko", RISK_ORDER, default=RISK_ORDER)
-    with f3:
-        vark_filter = st.multiselect(
-            "Tipe Profil VARK", ["Unimodal", "Bimodal", "Trimodal", "Multimodal"],
-            default=["Unimodal", "Bimodal", "Trimodal", "Multimodal"],
-        )
-    with f4:
-        durasi_max = st.slider("Durasi komuter ≤ (menit)", 0, 180, 180, 5)
-
-    view = df[
-        df["prodi"].isin(prodi_filter)
-        & df["status_risiko"].isin(risk_filter)
-        & df["vark_tipe"].isin(vark_filter)
-        & (df["durasi_menit"] <= durasi_max)
-    ].copy()
-
-    # ---------------- KPI rail (6 tile) ----------------
-    total = len(df)
-    high_risk = int((df["status_risiko"] == "High Risk").sum())
-    warn_risk = int((df["status_risiko"] == "Warning").sum())
-    on_track = int((df["status_risiko"] == "Safe").sum())
-    acc = MOCK_METRICS["Two-Layer Soft-Voting (SVM+RF)"]["Accuracy"]
-    f1_score = MOCK_METRICS["Two-Layer Soft-Voting (SVM+RF)"]["F1-Score"]
-    median_komuter = float(df["durasi_menit"].median())
-    avg_mli = float(df["mobility_index"].mean())
-
-    by_sem = (
-        df.groupby("semester")
-        .agg(
-            kohort=("nim", "count"),
-            high=("status_risiko", lambda s: (s == "High Risk").mean() * 100),
-            warn=("status_risiko", lambda s: (s == "Warning").mean() * 100),
-            safe=("status_risiko", lambda s: (s == "Safe").mean() * 100),
-            durasi=("durasi_menit", "median"),
-            mli=("mobility_index", "mean"),
-        )
-        .sort_index()
-    )
-
-    view_share = (
-        view["status_risiko"].value_counts(normalize=True) if len(view) else pd.Series(dtype=float)
-    )
-    hr_view = float(view_share.get("High Risk", 0.0))
-    warn_view = float(view_share.get("Warning", 0.0))
-    safe_view = float(view_share.get("Safe", 0.0))
-
-    def _delta_pp(full_share: float, view_share_value: float, up_is_bad: bool = True) -> tuple:
-        diff = (view_share_value - full_share) * 100
-        if abs(diff) < 0.05:
-            return "0.0pp", "neutral"
-        kind = ("bad" if diff > 0 else "good") if up_is_bad else ("good" if diff > 0 else "bad")
-        return f"{diff:+.1f}pp", kind
-
-    d_high = _delta_pp(high_risk / total, hr_view, up_is_bad=True)
-    d_warn = _delta_pp(warn_risk / total, warn_view, up_is_bad=True)
-    d_safe = _delta_pp(on_track / total, safe_view, up_is_bad=False)
-    d_med = float(view["durasi_menit"].median()) if len(view) else median_komuter
-    d_med_txt = f"{d_med - median_komuter:+.0f} mnt" if abs(d_med - median_komuter) >= 0.5 else "0 mnt"
-
-    k1, k2, k3, k4, k5, k6 = st.columns(6, gap="small")
-    with k1:
-        C.kpi_tile(
-            "Kohort", f"{total:,}", delta=f"{len(view):,}/{total:,}",
-            note="terfilter", spark=by_sem["kohort"].tolist(),
-        )
-    with k2:
-        C.kpi_tile(
-            "High risk", f"{hr_view * 100:.1f}", unit="%", delta=d_high[0], delta_kind=d_high[1],
-            note="vs kohort", spark=by_sem["high"].tolist(), color=RISK_COLORS["High Risk"],
-        )
-    with k3:
-        C.kpi_tile(
-            "Warning", f"{warn_view * 100:.1f}", unit="%", delta=d_warn[0], delta_kind=d_warn[1],
-            note="pita dini", spark=by_sem["warn"].tolist(), color=RISK_COLORS["Warning"],
-        )
-    with k4:
-        C.kpi_tile(
-            "On-track", f"{safe_view * 100:.1f}", unit="%", delta=d_safe[0], delta_kind=d_safe[1],
-            note="status aman", spark=by_sem["safe"].tolist(), color=RISK_COLORS["Safe"],
-        )
-    with k5:
-        C.kpi_tile(
-            "Komuter", f"{d_med:.0f}", unit="mnt", delta=d_med_txt,
-            delta_kind="bad" if d_med > median_komuter + 0.5 else "neutral",
-            note="median", spark=by_sem["durasi"].tolist(), color=SERIES[0],
-        )
-    with k6:
-        C.kpi_tile(
-            "Mobilitas", f"{avg_mli:.2f}", note="indeks 0–1",
-            spark=by_sem["mli"].tolist(), color=SERIES[2],
-        )
-
-    # ---------------- Ringkasan visual (2 panel) ----------------
-    C.section("Ringkasan kohort", f"akurasi {acc:.2f} · F1 {f1_score:.2f} · menampilkan {len(view):,}/{total:,}")
-
-    left, right = st.columns([1.05, 1.0], gap="small")
-    with left:
-        with card("risk-dist"):
-            C.panel_head("Distribusi risiko", f"n={len(view):,}")
-            C.legend([(s, RISK_COLORS[s]) for s in RISK_ORDER])
-            view_counts = view["status_risiko"].value_counts() if len(view) else pd.Series(dtype=int)
-            dist = pd.DataFrame(
-                {
-                    "status": RISK_ORDER,
-                    "jumlah": [int(view_counts.get(s, 0)) for s in RISK_ORDER],
-                }
-            )
-            charts.render(
-                charts.hbar(
-                    dist, "status", "jumlah", color_field="status",
-                    color_map=RISK_COLORS, height=132, fmt=",.0f",
-                )
-            )
-            C.callout("Ambang keputusan soft-voting", "P ≥ 0.50", color=RISK_COLORS["High Risk"])
-
-    with right:
-        with card("duration-dist"):
-            C.panel_head("Sebaran durasi komuter", f"median {median_komuter:.0f} mnt")
-            C.legend([("durasi pulang-pergi (menit)", SERIES[0])])
-            if len(view):
-                charts.render(
-                    charts.hist(
-                        view["durasi_menit"], bins=18, color=SERIES[0],
-                        x_title="menit", height=132,
-                    )
-                )
-            else:
-                empty_state("—", "Tidak ada data", "Longgarkan filter untuk melihat sebaran.")
-            C.callout("Ambang intervensi", "> 60 mnt", color=SERIES[3])
-
-    # ---------------- Tabs analisis ----------------
-    t_data, t_alumni, t_map, t_vark, t_feat, t_interv, t_eval = st.tabs(
-        ["Data & Risk Score", "Data Alumni", "Peta Komuter", "Profil VARK",
-         "Kontribusi Fitur", "Intervensi", "Evaluasi Model"]
-    )
-
-    # ----- Tab 1: tabel data -----
-    with t_data:
-        if view.empty:
-            empty_state(
-                "🔍",
-                "Tidak ada mahasiswa yang cocok dengan filter",
-                "Longgarkan filter program studi, status risiko, tipe VARK, atau batas durasi komuter untuk menampilkan data.",
-            )
-        else:
-            table = view[
-                ["nim", "nama", "prodi", "semester", "ipk", "sks", "beasiswa", "aktivitas",
-                 "vark_profile", "jarak_km", "durasi_menit", "mobility_index",
-                 "svm_score", "rf_score", "risk_score", "status_risiko"]
-            ].sort_values("risk_score", ascending=False).reset_index(drop=True)
-
-            st.dataframe(
-                table,
-                width="stretch",
-                height=420,
-                column_config={
-                    "ipk": st.column_config.NumberColumn("IPK", format="%.2f"),
-                    "jarak_km": st.column_config.NumberColumn("Jarak (km)", format="%.1f"),
-                    "durasi_menit": st.column_config.NumberColumn("Durasi (mnt)", format="%.0f"),
-                    "mobility_index": st.column_config.NumberColumn("Beban Mobilitas", format="%.2f"),
-                    "svm_score": st.column_config.NumberColumn("P(SVM)", format="%.2f"),
-                    "rf_score": st.column_config.NumberColumn("P(RF)", format="%.2f"),
-                    "risk_score": st.column_config.ProgressColumn(
-                        "Risk Score", min_value=0.0, max_value=1.0, format="%.2f"
-                    ),
-                    "status_risiko": st.column_config.TextColumn("Status"),
-                },
-                hide_index=True,
-            )
-            st.download_button(
-                "⬇️ Unduh hasil filter (CSV)",
-                data=view.to_csv(index=False).encode("utf-8"),
-                file_name="ews_hasil_filter.csv",
-                mime="text/csv",
-            )
-
-        with st.expander("Preprocessing & penanganan class imbalance (SMOTE)"):
-            c1, c2 = st.columns(2, gap="small")
-            smote_map = {"Tepat Waktu": SERIES[0], "Terlambat": RISK_COLORS["High Risk"]}
-            for col, key, judul, meta in (
-                (c1, "sebelum", "Sebelum SMOTE", "data alumni mentah"),
-                (c2, "sesudah", "Sesudah SMOTE", "train set seimbang"),
-            ):
-                with col:
-                    with card(f"smote-{key}"):
-                        C.panel_head(judul, meta)
-                        d = pd.DataFrame(
-                            {
-                                "kelas": list(MOCK_SMOTE_INFO[key].keys()),
-                                "proporsi": [v * 100 for v in MOCK_SMOTE_INFO[key].values()],
-                            }
-                        )
-                        C.legend([(k, v) for k, v in smote_map.items()])
-                        charts.render(
-                            charts.hbar(
-                                d, "kelas", "proporsi", color_field="kelas",
-                                color_map=smote_map, height=96, fmt=".0f",
-                            )
-                        )
-            st.caption(
-                "SMOTE membangkitkan sampel sintetis pada kelas minoritas (*terlambat*) "
-                "hanya pada data latih, sesuai Ridwan et al. (2026)."
-            )
-
-    # ----- Tab 1b: data alumni aktual -----
-    with t_alumni:
-        render_alumni_data_tab(alumni)
-
-    # ----- Tab 2: peta sebaran spasial -----
-    with t_map:
-        st.caption(
-            "Titik lokasi tempat tinggal/kos mahasiswa relatif terhadap kampus. "
-            "Warna menandai status risiko; garis menghubungkan kasus High Risk ke kampus."
-        )
-        if not HAS_FOLIUM:
-            st.warning("Paket `folium` & `streamlit-folium` belum terpasang — peta tidak tersedia. "
-                       "Instal dengan: `pip install folium streamlit-folium`", icon="🗺️")
-        else:
-            st_folium(
-                build_cohort_map(view),
-                height=460,
-                use_container_width=True,
-                key="cohort_map",
-                returned_objects=[],
-            )
-            # Ringkasan spasial per prodi
-            spa = (
-                view.groupby("prodi")[["jarak_km", "durasi_menit", "mobility_index"]]
-                .mean().round(2)
-            )
-            C.section("Rata-rata beban spasial per prodi", f"n={len(view):,}")
-            st.dataframe(spa, width="stretch")
-            st.caption(
-                "Rumus beban mobilitas: `0.4 x jarak + 0.6 x durasi` (dinormalisasi) — "
-                "durasi berbobot lebih besar karena merepresentasikan kelelahan komuter."
-            )
-
-    # ----- Tab 3: profil VARK -----
-    with t_vark:
-        st.caption("Komposisi profil gaya belajar kohort (Fleming's stepping threshold rule).")
-        c1, c2 = st.columns([1, 1.2], gap="small")
-        with c1:
-            with card("vark-type"):
-                C.panel_head("Tipe profil kognitif", f"n={len(df):,}")
-                tipe = df["vark_tipe"].value_counts().rename_axis("tipe").reset_index(name="jumlah")
-                charts.render(
-                    charts.hbar(tipe, "tipe", "jumlah", color=SERIES[2], height=124, fmt=",.0f")
-                )
-            with card("vark-dom"):
-                C.panel_head("Modalitas paling dominan")
-                C.legend(list(VARK_COLORS.items()))
-                dom = df["vark_dominan"].value_counts().rename_axis("modalitas").reset_index(name="jumlah")
-                charts.render(
-                    charts.hbar(
-                        dom, "modalitas", "jumlah", color_field="modalitas",
-                        color_map=VARK_COLORS, height=124, fmt=",.0f",
-                    )
-                )
-        with c2:
-            with card("vark-avg"):
-                C.panel_head("Rata-rata skor modalitas", "skala 0–4")
-                avg_scores = df[["vark_V", "vark_A", "vark_R", "vark_K"]].mean().round(2)
-                avg_df = pd.DataFrame(
-                    {"modalitas": VARK_MODALITIES, "skor": avg_scores.to_numpy()}
-                )
-                charts.render(
-                    charts.hbar(
-                        avg_df, "modalitas", "skor", color_field="modalitas",
-                        color_map=VARK_COLORS, height=132, fmt=".2f", x_max=4.4,
-                    )
-                )
-            with card("vark-dur"):
-                C.panel_head("Rata-rata durasi komuter per modalitas", "menit")
-                sp = (
-                    df.groupby("vark_dominan")["durasi_menit"].mean().round(1)
-                    .rename_axis("modalitas").reset_index(name="durasi")
-                )
-                charts.render(
-                    charts.hbar(
-                        sp, "modalitas", "durasi", color_field="modalitas",
-                        color_map=VARK_COLORS, height=132, fmt=".0f",
-                    )
-                )
-            st.caption(
-                "Tautan kognitif–spasial: modalitas kinesthetic cenderung menghadapi "
-                "komuter lebih panjang dan lolos ke layer risiko lebih tinggi."
-            )
-
-        C.section("Rata-rata risk score & komuter per tipe profil")
-        agg = df.groupby("vark_tipe").agg(
-            jumlah=("nim", "count"),
-            mean_risk=("risk_score", "mean"),
-            mean_durasi=("durasi_menit", "mean"),
-        ).round(2)
-        st.dataframe(agg, width="stretch")
-
-    # ----- Tab 4: kontribusi fitur (rumusan masalah #3) -----
-    with t_feat:
-        st.caption("Kontribusi relatif faktor kognitif (VARK) vs beban spasial komuter.")
-        group_colors = {
-            "Spasial Komuter": SERIES[0],
-            "Akademik": SERIES[3],
-            "Kognitif (VARK)": SERIES[2],
-            "Aktivitas": RISK_COLORS["Safe"],
-        }
-        c1, c2 = st.columns([1, 1.2], gap="small")
-        with c1:
-            with card("feat-group"):
-                C.panel_head("Agregat per kelompok fitur", "importance")
-                grp = MOCK_FEATURE_IMPORTANCE.groupby("Kelompok")["Importance"].sum().round(3)
-                grp_df = grp.rename_axis("kelompok").reset_index(name="importance")
-                C.legend([(k, group_colors.get(k, MUTED)) for k in grp_df["kelompok"]])
-                charts.render(
-                    charts.hbar(
-                        grp_df, "kelompok", "importance", color_field="kelompok",
-                        color_map=group_colors, height=132, fmt=".0%", x_max=float(grp.max()) * 1.25,
-                    )
-                )
-            st.dataframe(
-                grp.rename("Total Importance").to_frame().style.format("{:.1%}"),
-                width="stretch",
-            )
-        with c2:
-            with card("feat-detail"):
-                C.panel_head("Feature importance per fitur", "soft-voting ensemble")
-                detail = MOCK_FEATURE_IMPORTANCE.sort_values("Importance", ascending=False)
-                charts.render(
-                    charts.hbar(
-                        detail, "Fitur", "Importance", color_field="Kelompok",
-                        color_map=group_colors, height=286, fmt=".0%",
-                        x_max=float(detail["Importance"].max()) * 1.2,
-                    )
-                )
-            with st.expander("Tabel detail feature importance"):
-                st.dataframe(detail, width="stretch", hide_index=True)
-
-        kogn = grp.get("Kognitif (VARK)", 0)
-        spasi = grp.get("Spasial Komuter", 0)
-        st.markdown(
-            f'<div class="ews-note">🔎 <b>Interpretasi:</b> beban spasial komuter menyumbang '
-            f'<b>{spasi:.0%}</b> keputusan model, sementara faktor kognitif VARK <b>{kogn:.0%}</b>. '
-            f'Dominasi spasial mengindikasikan hambatan mobilitas harian merupakan prediktor '
-            f'utama risiko keterlambatan pada kohort ini.</div>',
-            unsafe_allow_html=True,
-        )
-
-    # ----- Tab 5: intervensi otomatis -----
-    with t_interv:
-        focus = view[view["status_risiko"] == "High Risk"].sort_values("risk_score", ascending=False)
-        if focus.empty:
-            st.success("Tidak ada mahasiswa High Risk pada kombinasi filter saat ini.")
-        else:
-            C.note(
-                f"<b>{len(focus)} mahasiswa High Risk</b> teridentifikasi pada filter aktif. "
-                "Urutan di bawah mengikuti risk score tertinggi."
-            )
-            top = focus.iloc[0]
-            with card("interv-top"):
-                C.panel_head("Prioritas 1 · pendampingan", f"risk {top['risk_score']:.2f}")
-                st.markdown(
-                    f"**{top['nama']}** ({top['nim']}) · {top['prodi']} · "
-                    f"semester {top['semester']} · IPK {top['ipk']:.2f} · "
-                    f"komuter {top['durasi_menit']:.0f} mnt ({top['jarak_km']:.1f} km) · "
-                    f"profil {top['vark_profile']}"
-                )
-                for i, action in enumerate(recommend_interventions(top), 1):
-                    st.markdown(f"{i}. {action}")
-
-            C.section("Antrean kasus High Risk", f"{len(focus)} mahasiswa")
-            for _, r in focus.iterrows():
-                with st.expander(
-                    f"{r['nama']} ({r['nim']}) · {r['prodi']} · risk {r['risk_score']:.2f} · "
-                    f"{r['jarak_km']:.1f} km / {r['durasi_menit']:.0f} mnt"
-                ):
-                    cols = st.columns(4)
-                    cols[0].metric("IPK", f"{r['ipk']:.2f}")
-                    cols[1].metric("Profil VARK", r["vark_profile"].split(" ")[0])
-                    cols[2].metric("Komuter", f"{r['durasi_menit']:.0f} mnt")
-                    cols[3].metric("P(SVM) / P(RF)", f"{r['svm_score']:.2f} / {r['rf_score']:.2f}")
-                    for a in recommend_interventions(r):
-                        st.markdown(f"- {a}")
-
-    # ----- Tab 6: evaluasi model & leakage checklist -----
-    with t_eval:
-        render_model_evaluation()
-
-
-def render_dashboard_dpa():
     """Dashboard utama berbasis data alumni aktual.
 
     Tidak membuat risk score sintetis: dataset alumni adalah data outcome
@@ -1455,15 +1054,15 @@ def render_dashboard_dpa():
     if alumni.empty:
         C.section("Data alumni", "sumber belum tersedia")
         st.error(
-            f"File data alumni tidak ditemukan: {ALUMNI_DATA_PATH}",
-            icon="⚠️",
+            f"File data alumni tidak ditemukan: {ALUMNI_DATA_PATH}"
         )
         return
 
-    C.section("Analisis data alumni", f"{len(alumni):,} lulusan aktual")
+    alumni_total_txt = f"{len(alumni):,}".replace(",", ".")
+    C.section("Lembar pemantauan kohort", f"{alumni_total_txt} lulusan aktual")
     st.caption(
-        "Dashboard ini sekarang menggunakan data alumni aktual. Status di sini adalah "
-        "ringkasan hasil kelulusan historis, bukan prediksi risiko mahasiswa aktif."
+        "Ringkasan hasil ukur data alumni aktual. Status di sini adalah posisi historis "
+        "terhadap batas durasi, bukan prediksi risiko mahasiswa aktif."
     )
 
     f1, f2, f3 = st.columns([1.5, 1.2, 1.2], gap="small")
@@ -1492,12 +1091,41 @@ def render_dashboard_dpa():
     valid = view["lama_studi_bulan"].dropna()
     in_target = int((valid <= target_months).sum()) if len(valid) else 0
     total = len(view)
-    k1, k2, k3, k4, k5 = st.columns(5, gap="small")
-    k1.metric("Alumni terfilter", f"{total:,}")
-    k2.metric("Rata-rata IPK", f"{view['ipk'].mean():.2f}" if total else "—")
-    k3.metric("Median lama studi", f"{valid.median() / 12:.1f} thn" if len(valid) else "—")
-    k4.metric("Dalam target", f"{in_target / len(valid):.1%}" if len(valid) else "—")
-    k5.metric("Rata-rata SKS", f"{view['sks'].mean():.1f}" if total else "—")
+    ipk_mean = float(view["ipk"].mean()) if total else 0.0
+    sks_mean = float(view["sks"].mean()) if total else 0.0
+    median_months = float(valid.median()) if len(valid) else 0.0
+    target_share = in_target / len(valid) if len(valid) else 0.0
+    cohort_share = total / len(alumni) if len(alumni) else 0.0
+
+    C.measure_strip(
+        [
+            {
+                "label": "Alumni terfilter", "value": f"{total:,}".replace(",", "."), "tag": "terukur",
+                "fill": cohort_share, "marker": cohort_share,
+                "foot_l": f"dari {alumni_total_txt} lulusan", "foot_r": f"{cohort_share:.0%} kohort",
+            },
+            {
+                "label": "Rata-rata IPK", "value": f"{ipk_mean:.2f}", "unit": "/4.00", "tag": "skala",
+                "fill": ipk_mean / 4, "marker": ipk_mean / 4,
+                "foot_l": "rentang acuan", "foot_r": "0–4.00",
+            },
+            {
+                "label": "Median lama studi", "value": f"{median_months / 12:.1f}", "unit": "thn", "tag": "bulan",
+                "fill": median_months / target_months, "marker": 1.0,
+                "foot_l": f"median {median_months:.0f} bln", "foot_r": f"target {int(target_months)} bln",
+            },
+            {
+                "label": "Dalam target", "value": f"{target_share * 100:.1f}", "unit": "%", "tag": "retrospektif",
+                "fill": target_share, "marker": 1.0,
+                "foot_l": "≤ batas target", "foot_r": f"{in_target:,}".replace(",", ".") + " alumni",
+            },
+            {
+                "label": "Rata-rata SKS", "value": f"{sks_mean:.0f}", "unit": "SKS", "tag": "kumulatif",
+                "fill": sks_mean / 144, "marker": 1.0,
+                "foot_l": "acuan 144 SKS", "foot_r": f"{sks_mean / 144:.0%}",
+            },
+        ]
+    )
 
     C.section("Ringkasan alumni", f"batas retrospektif {int(target_months)} bulan")
     c1, c2 = st.columns([1, 1.15], gap="small")
@@ -1520,13 +1148,13 @@ def render_dashboard_dpa():
 
     with t_data:
         if view.empty:
-            empty_state("🔍", "Tidak ada alumni yang cocok", "Longgarkan filter program studi, tahun, atau predikat.")
+            empty_state("—", "Tidak ada alumni yang cocok", "Longgarkan filter program studi, tahun, atau predikat.")
         else:
             table = view[["nim", "nama", "prodi", "jenis_kelamin", "ipk", "sks", "tahun_lulus", "lama_studi_bulan", "predikat", "status_durasi"]].copy()
             table["nim"] = table["nim"].map(mask_nim)
             table = table.rename(columns={"nim": "NIM (tersamar)", "nama": "Nama", "prodi": "Program Studi", "jenis_kelamin": "Jenis Kelamin", "ipk": "IPK", "sks": "SKS", "tahun_lulus": "Tahun Lulus", "lama_studi_bulan": "Lama Studi (bulan)", "predikat": "Predikat", "status_durasi": "Posisi Durasi"})
             st.dataframe(table, width="stretch", height=430, hide_index=True, column_config={"IPK": st.column_config.NumberColumn(format="%.2f"), "Lama Studi (bulan)": st.column_config.NumberColumn(format="%.2f")})
-            st.download_button("⬇️ Unduh alumni terfilter (CSV)", data=table.to_csv(index=False).encode("utf-8"), file_name="alumni_terfilter_tersamar.csv", mime="text/csv")
+            st.download_button("Unduh alumni terfilter (CSV)", data=table.to_csv(index=False).encode("utf-8"), file_name="alumni_terfilter_tersamar.csv", mime="text/csv")
 
     with t_trend:
         by_year = view.groupby("tahun_lulus").agg(jumlah=("nim", "count"), mean_ipk=("ipk", "mean"), median_studi=("lama_studi_bulan", "median")).reset_index()
@@ -1561,7 +1189,7 @@ def render_dashboard_dpa():
             C.panel_head("Kelengkapan untuk model prediktif", "status integrasi")
             readiness = pd.DataFrame({"Variabel": ["IPK", "SKS", "Program studi", "Tanggal/lama studi", "VARK", "Lokasi/komuter", "Label tepat waktu/terlambat"], "Status": ["Tersedia", "Tersedia", "Tersedia", "Tersedia", "Belum tersedia", "Belum tersedia", "Belum ditetapkan"]})
             st.dataframe(readiness, width="stretch", hide_index=True)
-            st.warning("Data alumni sudah menjadi sumber dashboard, tetapi model prediksi belum boleh dilatih dari tampilan ini sebelum definisi target dan sumber fitur VARK/spasial ditetapkan.", icon="⚠️")
+            st.warning("Data alumni sudah menjadi sumber dashboard, tetapi model prediksi belum boleh dilatih dari tampilan ini sebelum definisi target dan sumber fitur VARK/spasial ditetapkan.")
             st.markdown("**Yang sudah bisa dilakukan:** analisis deskriptif alumni, pemeriksaan kualitas data, perbandingan prodi/tahun, dan penentuan kandidat label berdasarkan aturan penelitian.")
 
     with t_responden:
@@ -1580,37 +1208,50 @@ def new_dark_map(location, zoom_start: int = 12):
         location=list(location), zoom_start=zoom_start, tiles="OpenStreetMap",
         prefer_canvas=True, control_scale=False,
     )
-    dark_css = """
+    dark = bool(st.session_state.get("theme_mode", False))
+    bg = "#141512" if dark else "#F7F5EF"
+    surface = "#1B1C18" if dark else "#FFFDF7"
+    text = "#EDEAE0" if dark else "#1B1D1A"
+    muted = "#BAB7AA" if dark else "#57574F"
+    line = "#34342C" if dark else "#D8D4C8"
+    accent = "#69C2A6" if dark else "#0F6B5C"
+    tile_filter = (
+        "filter: invert(1) hue-rotate(180deg) brightness(.82) contrast(.95) saturate(.6);"
+        if dark else ""
+    )
+    map_css = f"""
     <style>
-      .leaflet-tile-pane{
-        filter: invert(1) hue-rotate(180deg) brightness(.82) contrast(.95) saturate(.6);
-      }
-      .leaflet-container{ background:#0B0D11; font-family:'Plus Jakarta Sans',sans-serif; }
-      .leaflet-control-attribution{
-        background:rgba(15,17,21,.88) !important; color:#8A93A0 !important;
+      .leaflet-tile-pane{{ {tile_filter} }}
+      .leaflet-container{{ background:{bg}; font-family:'Archivo',sans-serif; }}
+      .leaflet-control-attribution{{
+        background:{surface} !important; color:{muted} !important;
         border-radius:4px; padding:2px 6px; font-size:10px;
-      }
-      .leaflet-control-attribution a{ color:#2DD4BF !important; }
-      .leaflet-bar a{
-        background:#15181E !important; color:#E8EBF0 !important;
-        border-color:#1E232A !important;
-      }
-      .leaflet-bar a:hover{ background:#1D222A !important; color:#5EEAD4 !important; }
-      .leaflet-popup-content-wrapper, .leaflet-popup-tip{
-        background:#15181E; color:#E8EBF0; border:1px solid #1E232A;
+      }}
+      .leaflet-control-attribution a{{ color:{accent} !important; }}
+      .leaflet-bar a{{
+        background:{surface} !important; color:{text} !important;
+        border-color:{line} !important;
+      }}
+      .leaflet-bar a:hover{{ background:{bg} !important; color:{accent} !important; }}
+      .leaflet-popup-content-wrapper, .leaflet-popup-tip{{
+        background:{surface}; color:{text}; border:1px solid {line};
         box-shadow:0 12px 28px -18px rgba(0,0,0,.9);
-      }
-      .leaflet-popup-content{ font-size:11.5px; line-height:1.55; }
-      .leaflet-popup-content b{ color:#fff; }
-      .leaflet-container a.leaflet-popup-close-button{ color:#8A93A0; }
-      .leaflet-control-layers{
-        background:#15181E !important; color:#E8EBF0 !important;
-        border:1px solid #1E232A !important; border-radius:8px;
-      }
+      }}
+      .leaflet-popup-content{{ font-size:11.5px; line-height:1.55; }}
+      .leaflet-popup-content b{{ color:{text}; }}
+      .leaflet-container a.leaflet-popup-close-button{{ color:{muted}; }}
+      .leaflet-control-layers{{
+        background:{surface} !important; color:{text} !important;
+        border:1px solid {line} !important; border-radius:8px;
+      }}
     </style>
     """
-    fmap.get_root().header.add_child(folium.Element(dark_css))
+    fmap.get_root().header.add_child(folium.Element(map_css))
     return fmap
+
+
+def _map_accent():
+    return "#69C2A6" if st.session_state.get("theme_mode") else ACCENT
 
 
 def build_cohort_map(view: pd.DataFrame):
@@ -1629,14 +1270,14 @@ def build_cohort_map(view: pd.DataFrame):
         icon=folium.Icon(color="blue", icon="graduation-cap", prefix="fa"),
     ).add_to(fmap)
 
-    color_map = {"Safe": "#34D399", "Warning": "#FBBF24", "High Risk": "#FB7185"}
+    color_map = {"Safe": RISK_COLORS["Safe"], "Warning": RISK_COLORS["Warning"], "High Risk": RISK_COLORS["High Risk"]}
     sample = view if len(view) <= 300 else view.sample(300, random_state=0)
 
     for _, r in sample.iterrows():
         folium.CircleMarker(
             location=[r["lat"], r["lon"]],
             radius=4,
-            color=color_map.get(r["status_risiko"], "#8A93A0"),
+            color=color_map.get(r["status_risiko"], DIM),
             weight=1,
             fill=True,
             fill_opacity=0.7,
@@ -1649,7 +1290,7 @@ def build_cohort_map(view: pd.DataFrame):
             ),
         ).add_to(fmap)
 
-    for radius_km, color in ((2, "#5EEAD4"), (5, "#FBBF24"), (10, "#FB7185")):
+    for radius_km, color in ((2, SERIES[0]), (5, SERIES[3]), (10, RISK_COLORS["High Risk"])):
         folium.Circle(
             location=center,
             radius=radius_km * 1000,
@@ -1663,7 +1304,7 @@ def build_cohort_map(view: pd.DataFrame):
     for _, r in sample[sample["status_risiko"] == "High Risk"].iterrows():
         folium.PolyLine(
             locations=[[r["lat"], r["lon"]], center],
-            color="#FB7185", weight=1.2, opacity=0.45, dash_array="5",
+            color=RISK_COLORS["High Risk"], weight=1.2, opacity=0.45, dash_array="5",
         ).add_to(fg)
     fg.add_to(fmap)
     folium.LayerControl(collapsed=True).add_to(fmap)
@@ -1777,10 +1418,10 @@ def render_student_portal():
             route_geom = spatial.get("geom_latlon") or []
             if len(route_geom) > 1:
                 folium.PolyLine(
-                    route_geom, color="#2DD4BF", weight=3, opacity=0.9
+                    route_geom, color=_map_accent(), weight=3, opacity=0.9
                 ).add_to(fmap)
 
-            for radius_km, color in ((2, "#5EEAD4"), (5, "#FBBF24"), (10, "#FB7185")):
+            for radius_km, color in ((2, SERIES[0]), (5, SERIES[3]), (10, RISK_COLORS["High Risk"])):
                 folium.Circle(
                     location=list(CAMPUS_COORDS),
                     radius=radius_km * 1000,
@@ -1801,7 +1442,7 @@ def render_student_portal():
                 st.rerun()
         else:
             st.warning("Paket peta belum terpasang. Instal `folium` & `streamlit-folium`, "
-                       "atau gunakan input jarak/durasi manual di bawah.", icon="🗺️")
+                       "atau gunakan input jarak/durasi manual di bawah.")
 
         # fallback/manual override bila layanan rute tidak tersedia
         manual = st.toggle("Sesuaikan metrik spasial secara manual", value=False)
@@ -1865,7 +1506,7 @@ def render_student_portal():
 
     with card("vark-form"):
         st.markdown(
-            f'<div class="ews-quiz-kicker">PERTANYAAN {current + 1:02d} <span>·</span> pilih satu jawaban</div>',
+            f'<div class="ews-quiz-kicker">Pertanyaan {current + 1:02d} <span>·</span> pilih satu jawaban</div>',
             unsafe_allow_html=True,
         )
         st.markdown(f'<div class="ews-quiz-question">{item["q"]}</div>', unsafe_allow_html=True)
@@ -1873,9 +1514,7 @@ def render_student_portal():
             "Pilihan jawaban",
             options=[m for m, _ in options],
             index=selected_index,
-            format_func=lambda m, opts=dict(options): (
-                f"{VARK_META.get(m, {}).get('icon', '•')}  {opts.get(m, m)}"
-            ),
+            format_func=lambda m, opts=dict(options): opts.get(m, m),
             key=f"vark_choice_{current}",
             label_visibility="collapsed",
         )
@@ -1911,7 +1550,7 @@ def render_student_portal():
         v5.metric("Profil", p_type)
         st.caption(
             f"Profil kognitif: **{profile_str}** — "
-            + " | ".join(f"{VARK_META[m]['icon']} {m}" for m in dominant)
+            + " | ".join(m for m in dominant)
         )
     else:
         scores = score_vark(answers)
@@ -1951,7 +1590,7 @@ def render_student_portal():
             scores_vark=scores, dominant_vark=dominant[0] if dominant else "Visual",
             jarak_km=jarak_km, durasi_menit=durasi_menit,
         )
-        with st.spinner("🧠 Menjalankan Two-Layer Soft-Voting Ensemble (SVM + Random Forest)..."):
+        with st.spinner("Menjalankan Two-Layer Soft-Voting Ensemble (SVM + Random Forest)..."):
             st.session_state.result = {
                 "pred": predict_with_detail(feats),
                 "profile": profile_str,
@@ -2004,12 +1643,11 @@ def render_student_result(res: dict):
                 <div style="padding:.1rem 0 .3rem;">
                     {C.badge_html(status)}
                     <div style="font-family:var(--mono);font-size:54px;line-height:1;
-                                letter-spacing:-.045em;color:{tone};margin:.65rem 0 .15rem;">
+                                letter-spacing:-.04em;color:{tone};margin:.65rem 0 .15rem;">
                         {risk * 100:.0f}<span style="font-size:19px;color:var(--muted);">%</span>
                     </div>
-                    <div style="font-size:9.5px;color:var(--dim);text-transform:uppercase;
-                                letter-spacing:.14em;font-weight:700;">
-                        probabilitas keterlambatan studi
+                    <div style="font-size:11.5px;color:var(--muted);font-weight:500;line-height:1.4;">
+                        Probabilitas keterlambatan studi
                     </div>
                 </div>
                 """,
@@ -2051,16 +1689,16 @@ def render_student_result(res: dict):
     C.section("Saran personal", "berdasarkan fitur yang paling berpengaruh")
     feedback = {
         "Safe": [
-            "🎉 Profil studimu saat ini tergolong **aman** — pertahankan ritme belajar dan pola komuter.",
-            f"📅 Jaga progres SKS ({res['sks']} SKS pada semester {res['semester']}) agar tetap sejalan dengan target 144 SKS + skripsi.",
+            "Profil studimu saat ini tergolong **aman** — pertahankan ritme belajar dan pola komuter.",
+            f"Jaga progres SKS ({res['sks']} SKS pada semester {res['semester']}) agar tetap sejalan dengan target 144 SKS + skripsi.",
         ],
         "Warning": [
-            "⚠️ Terdapat beberapa sinyal yang perlu diantisipasi, namun masih **sangat bisa diperbaiki**.",
-            f"🎯 Targetkan kenaikan IPK bertahap menuju ≥ 3.00 (saat ini {res['ipk']:.2f}).",
+            "Terdapat beberapa sinyal yang perlu diantisipasi, namun masih **sangat bisa diperbaiki**.",
+            f"Targetkan kenaikan IPK bertahap menuju ≥ 3.00 (saat ini {res['ipk']:.2f}).",
         ],
         "High Risk": [
-            "🚨 Simulasi menunjukkan risiko tinggi. Jangan panik — **bertindak sekarang** sangat menentukan kelulusan tepat waktu.",
-            "🧑‍🏫 Segera temui DPA/dosen wali untuk menyusun rencana pemulihan studi semester ini.",
+            "Simulasi menunjukkan risiko tinggi. Jangan panik — **bertindak sekarang** sangat menentukan kelulusan tepat waktu.",
+            "Segera temui DPA/dosen wali untuk menyusun rencana pemulihan studi semester ini.",
         ],
     }   
     for line in feedback[status]:
@@ -2071,33 +1709,33 @@ def render_student_result(res: dict):
     s = res["scores"]
     dom = res["dominant"]
     if res["ipk"] < 3.0:
-        tips.append("📚 Prioritaskan dua mata kuliah dengan nilai terendah; ikuti tutor sebaya atau kelompok belajar intensif.")
+        tips.append("Prioritaskan dua mata kuliah dengan nilai terendah; ikuti tutor sebaya atau kelompok belajar intensif.")
     if res["sks"] < res["semester"] * 16:
-        tips.append("🗓️ Progres SKS di bawah ekspektasi — pertimbangkan semester pendek atau perbaikan Rencana Studi.")
+        tips.append("Progres SKS di bawah ekspektasi — pertimbangkan semester pendek atau perbaikan Rencana Studi.")
     if "Kinesthetic" in dom:
-        tips.append("🖐️ Gaya belajar kinesthetic: pilih mata kuliah berbasis proyek/lab dan pelajari materi lewat praktik langsung.")
+        tips.append("Gaya belajar kinesthetic: pilih mata kuliah berbasis proyek/lab dan pelajari materi lewat praktik langsung.")
     if "Visual" in dom:
-        tips.append("👁️ Gaya belajar visual: buat mind-map/diagram alur tiap materi; minta slide visual dari dosen.")
+        tips.append("Gaya belajar visual: buat mind-map/diagram alur tiap materi; minta slide visual dari dosen.")
     if "Aural" in dom:
-        tips.append("👂 Gaya belajar aural: rekam penjelasan dosen, ulang secara lisan, dan aktif di sesi diskusi.")
+        tips.append("Gaya belajar aural: rekam penjelasan dosen, ulang secara lisan, dan aktif di sesi diskusi.")
     if "Read/Write" in dom:
-        tips.append("📖 Gaya belajar read/write: rangkum materi dengan metode Cornell notes sebelum ujian.")
+        tips.append("Gaya belajar read/write: rangkum materi dengan metode Cornell notes sebelum ujian.")
     if res["durasi_menit"] >= 90:
-        tips.append("🏠 Komuter sangat berat — pertimbangkan kost/asrama dekat kampus atau kuliah terpadu 3–4 hari per minggu.")
+        tips.append("Komuter sangat berat — pertimbangkan kost/asrama dekat kampus atau kuliah terpadu 3–4 hari per minggu.")
     elif res["durasi_menit"] >= 60:
-        tips.append("🚌 Durasi komuter tinggi — manfaatkan waktu perjalanan untuk membaca/audio pembelajaran, atau atur carpool.")
+        tips.append("Durasi komuter tinggi — manfaatkan waktu perjalanan untuk membaca/audio pembelajaran, atau atur carpool.")
     if res["jarak_km"] >= 15:
-        tips.append("🗺️ Jarak rute jauh — hindari jadwal kelas terpencar; ajukan penjadwalan kelas berurutan pada hari yang sama.")
+        tips.append("Jarak rute jauh — hindari jadwal kelas terpencar; ajukan penjadwalan kelas berurutan pada hari yang sama.")
     if res["aktivitas"] in ("Sedang (10-20 jam/minggu)", "Berat (> 20 jam/minggu)"):
-        tips.append("⚖️ Beban organisasi/kerja padat — negosiasikan ulang jam kegiatan agar tidak menabrak waktu belajar mandiri.")
+        tips.append("Beban organisasi/kerja padat — negosiasikan ulang jam kegiatan agar tidak menabrak waktu belajar mandiri.")
     if res["beasiswa"] == "Tidak" and res["ipk"] >= 3.0:
-        tips.append("💰 IPK-mu memenuhi syarat — cek alur pendaftaran beasiswa prestasi di BKSA Fasilkom.")
+        tips.append("IPK-mu memenuhi syarat — cek alur pendaftaran beasiswa prestasi di BKSA Fasilkom.")
 
     C.section("Tips berdasarkan profil Anda")
     for t in tips[:6]:
         st.markdown(f"- {t}")
 
-    st.caption("⚠️ Hasil ini adalah simulasi edukatif berbasis prototipe penelitian, bukan keputusan akademik resmi.")
+    st.caption("Hasil ini adalah simulasi edukatif berbasis prototipe penelitian, bukan keputusan akademik resmi.")
 
 
 # =========================================================
@@ -2141,8 +1779,8 @@ def _rf_shell(step: int, done: bool = False):
         '<div class="ews-form-page"></div>'
         '<div class="rf-head">'
         '<div class="rf-brand"><span class="rf-mark">EWS</span>'
-        '<div class="rf-brandtext"><span class="rf-kicker">Survei alumni · Fasilkom UNEJ</span> '
-        '<span class="rf-title">Kuesioner Penelitian</span></div></div>'
+        '<div class="rf-brandtext"><span class="rf-title">Kuesioner Penelitian Kelulusan</span> '
+        '<span class="rf-kicker">Survei alumni · Fasilkom UNEJ</span></div></div>'
         '<div class="rf-headmeta"><span class="rf-duration">±6 menit</span> '
         f'<span class="rf-meta">{meta}</span></div>'
         '</div>'
@@ -2157,9 +1795,10 @@ def _rf_shell(step: int, done: bool = False):
 def _rf_lead(title: str, desc: str):
     step = max(0, min(int(st.session_state.get("rf_step", 0)), len(RF_STEPS) - 1))
     st.markdown(
-        f'<div class="rf-lead"><div class="rf-kicker"><b>Bagian {step + 1:02d}</b> '
-        f'<i></i> {html.escape(RF_STEPS[step])}</div>'
-        f'<h1>{html.escape(title)}</h1><p>{html.escape(desc)}</p></div>',
+        f'<div class="rf-lead"><h1>{html.escape(title)}</h1>'
+        f'<div class="rf-lead-meta"><b>Bagian {step + 1:02d}</b><span>·</span>'
+        f'<span>{html.escape(RF_STEPS[step])}</span></div>'
+        f'<p>{html.escape(desc)}</p></div>',
         unsafe_allow_html=True,
     )
 
@@ -2369,7 +2008,7 @@ def render_research_form():
                 # garis rute kampus <-> tempat tinggal
                 if len(route_geom) > 1:
                     folium.PolyLine(
-                        route_geom, color="#2DD4BF", weight=3, opacity=0.9
+                        route_geom, color=_map_accent(), weight=3, opacity=0.9
                     ).add_to(fmap)
                 clicked = st_folium(
                     fmap, height=320, use_container_width=True, key="rf_map",
@@ -2614,7 +2253,7 @@ def render_respondent_tab():
         return
 
     if df.empty:
-        empty_state("📭", "Belum ada responden", "Bagikan tautan `?form=1` ke calon responden.")
+        empty_state("—", "Belum ada responden", "Bagikan tautan `?form=1` ke calon responden.")
         return
 
     m1, m2, m3 = st.columns(3, gap="small")
@@ -2632,12 +2271,12 @@ def render_respondent_tab():
     st.dataframe(anon, width="stretch", height=300, hide_index=True)
     c1, c2 = st.columns(2, gap="small")
     c1.download_button(
-        "⬇️ Ekspor anonim (xlsx)", data=_xlsx_bytes(anon),
+        "Ekspor anonim (xlsx)", data=_xlsx_bytes(anon),
         file_name="responden_anonim.xlsx",
         mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
     )
     c2.download_button(
-        "⬇️ Ekspor lengkap — berisi nama & NIM", data=_xlsx_bytes(raw),
+        "Ekspor lengkap — berisi nama & NIM", data=_xlsx_bytes(raw),
         file_name="responden_lengkap.xlsx",
         mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
     )

@@ -17,6 +17,9 @@ import streamlit as st
 
 from .theme import DIM, LINE, MUTED, RISK_COLORS, SERIES
 
+SANS = "Archivo"
+MONO = "Spline Sans Mono"
+
 
 def _theme(chart: alt.Chart, height: int = 160) -> alt.Chart:
     return (
@@ -26,14 +29,27 @@ def _theme(chart: alt.Chart, height: int = 160) -> alt.Chart:
             grid=False,
             domain=False,
             ticks=False,
-            title=None,
+            titleColor=DIM,
+            titleFont=MONO,
+            titleFontSize=9.5,
+            titleFontWeight="normal",
+            titlePadding=8,
             labelColor=DIM,
-            labelFont="JetBrains Mono",
+            labelFont=MONO,
             labelFontSize=9.5,
             labelPadding=6,
             labelLimit=170,
         )
         .configure_legend(disable=True)
+    )
+
+
+def _empty_chart(height: int = 160, text: str = "Tidak ada data pada filter ini") -> alt.Chart:
+    return _theme(
+        alt.Chart(pd.DataFrame({"t": [text]}))
+        .mark_text(color=DIM, font=SANS, fontSize=11)
+        .encode(text=alt.Text("t:N")),
+        height,
     )
 
 
@@ -61,6 +77,8 @@ def hbar(
     label: bool = True,
     sort: str | list | tuple | None = "value",
 ) -> alt.Chart:
+    if df.empty or df[cat].dropna().empty or df[val].dropna().empty:
+        return _empty_chart(height)
     base = alt.Chart(df)
     top = x_max if x_max is not None else float(df[val].max() or 1) * 1.16
     # Urutan eksplisit: sort="-x" tidak selalu dihormati pada layered chart.
@@ -77,7 +95,7 @@ def hbar(
         title=None,
         axis=alt.Axis(
             labelColor=MUTED,
-            labelFont="Plus Jakarta Sans",
+            labelFont=SANS,
             labelFontSize=10,
             labelLimit=230,
             labelPadding=6,
@@ -110,7 +128,7 @@ def hbar(
                 dx=5,
                 fontSize=9.5,
                 color=MUTED,
-                font="JetBrains Mono",
+                font=MONO,
             ).encode(y=y, x=x, text=alt.Text(f"{val}:Q", format=fmt))
         )
     return _theme(alt.layer(*layers), height)
@@ -130,6 +148,8 @@ def vbar(
     fmt: str = ",.0f",
     show_labels: bool = True,
 ) -> alt.Chart:
+    if df.empty or df[cat].dropna().empty or df[val].dropna().empty:
+        return _empty_chart(height)
     base = alt.Chart(df)
     max_v = float(df[val].max() or 1)
     enc = dict(
@@ -137,7 +157,7 @@ def vbar(
             f"{cat}:N",
             sort=None,
             title=None,
-            axis=alt.Axis(labelAngle=0, labelFont="Plus Jakarta Sans", labelFontSize=10),
+            axis=alt.Axis(labelAngle=0, labelFont=SANS, labelFontSize=10),
         ),
         y=alt.Y(
             f"{val}:Q", title=None, axis=None, scale=alt.Scale(domain=[0, max_v * 1.18])
@@ -152,15 +172,16 @@ def vbar(
     else:
         enc["color"] = alt.value(color)
 
-    bars = base.mark_bar(cornerRadiusTopLeft=3, cornerRadiusTopRight=3, width=22).encode(
+    bars = base.mark_bar(cornerRadiusTopLeft=3, cornerRadiusTopRight=3).encode(
         **enc,
         tooltip=[alt.Tooltip(f"{cat}:N", title=cat), alt.Tooltip(f"{val}:Q", format=fmt, title=val)],
     )
     layers = [bars]
     if show_labels:
+        text_enc = {k: v for k, v in enc.items() if k != "color"}
         layers.append(
-            base.mark_text(dy=-6, fontSize=9.5, color=MUTED, font="JetBrains Mono").encode(
-                **enc, text=alt.Text(f"{val}:Q", format=fmt)
+            base.mark_text(dy=-6, fontSize=9.5, color=MUTED, font=MONO).encode(
+                **text_enc, text=alt.Text(f"{val}:Q", format=fmt)
             )
         )
     # headroom untuk label sudah diatur lewat domain sumbu Y di atas
@@ -210,22 +231,41 @@ def hist(
 ) -> alt.Chart:
     vals = pd.Series(series).dropna().astype(float)
     if vals.empty:
-        vals = pd.Series([0.0, 0.0])
+        return _empty_chart(height)
     counts, edges = np.histogram(vals, bins=bins)
-    mids = (edges[:-1] + edges[1:]) / 2
-    df = pd.DataFrame({"x": mids, "n": counts})
+    labels = [f"{edges[i]:.0f}–{edges[i + 1]:.0f}" for i in range(len(counts))]
+    df = pd.DataFrame({"bin": labels, "n": counts})
     base = alt.Chart(df)
+    step = max(1, len(labels) // 6)
+    ticks = labels[::step]
     tip = [
-        alt.Tooltip("x:Q", title=x_title or "nilai", format=".1f"),
+        alt.Tooltip("bin:N", title=x_title or "nilai"),
         alt.Tooltip("n:Q", title="jumlah", format=",.0f"),
     ]
-    area = base.mark_area(interpolate="monotone", opacity=0.14, color=color, line=False).encode(
-        x=alt.X("x:Q", axis=alt.Axis(tickCount=5), title=x_title), y=alt.Y("n:Q", axis=None, title=None), tooltip=tip
+    bars = base.mark_bar(
+        color=color, opacity=0.78, cornerRadiusTopLeft=2, cornerRadiusTopRight=2
+    ).encode(
+        x=alt.X(
+            "bin:N",
+            sort=labels,
+            title=x_title,
+            axis=alt.Axis(
+                labelAngle=0,
+                labelFont=SANS,
+                labelFontSize=9,
+                labelOverlap="greedy",
+                values=ticks,
+            ),
+        ),
+        y=alt.Y(
+            "n:Q",
+            axis=None,
+            title=None,
+            scale=alt.Scale(domain=[0, max(float(counts.max()), 1.0) * 1.15]),
+        ),
+        tooltip=tip,
     )
-    line = base.mark_line(interpolate="monotone", strokeWidth=1.5, color=color).encode(
-        x=alt.X("x:Q", title=x_title), y=alt.Y("n:Q", axis=None, title=None), tooltip=tip
-    )
-    return _theme(alt.layer(area, line), height)
+    return _theme(bars, height)
 
 
 # ---------------------------------------------------------------------------
@@ -272,7 +312,7 @@ def scatter(
         )
         text = (
             alt.Chart(pd.DataFrame({"v": [value], "t": [label]}))
-            .mark_text(align="left", dx=3, dy=-5, fontSize=9, color=DIM, font="JetBrains Mono")
+            .mark_text(align="left", dx=3, dy=-5, fontSize=9, color=DIM, font=MONO)
             .encode(x=alt.X("v:Q"), y=alt.value(6), text="t:N")
         )
         layers += [rule, text]
